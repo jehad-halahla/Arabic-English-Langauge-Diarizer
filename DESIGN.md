@@ -12,12 +12,13 @@
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
 | 2 | Data: test sets, training data, labels | Done: option B; manifests and splits (`python -m csld manifests`); word timings with the MMS aligner (`python -m csld align`) |
-| 3 | Speech detection | – |
-| 4 | Audio features (pretrained encoders, MFCCs, ready-made language detectors) | – |
-| 5 | Classifier | – |
-| 6 | Smoothing / decoding | – |
-| 7 | Text evidence from speech recognition (optional) | – |
-| 8 | Packaging: streaming API | – |
+| 3 | Streaming model: one network for speech detection, features and classifier | Options below; decision pending |
+| 4 | Training and evaluation | – |
+| 5 | Streaming decoding: smoothing with limited lookahead | – |
+| 6 | Text evidence from speech recognition (optional) | – |
+| 7 | API: streaming service | – |
+
+*Stages 3–8 were regrouped into 3–7 during stage 2, once the streaming requirement was set. A streaming model has to detect speech, extract features and classify inside one latency budget, so those choices are made together.*
 
 ---
 
@@ -151,7 +152,11 @@ The transcripts say which words are English; a forced aligner says when each wor
 - **Text:** words are tagged by script (`csld.text`), then romanized with uroman. Characters with no model letter (digits, symbols) become a wildcard token that matches any letter.
 - **Alignment:** CTC Viterbi in numpy (`ctc_align`), tested against brute-force search on small random cases. This avoids torchaudio's `forced_align`, which recent versions deprecated.
 - **Fillers:** an optional wildcard token sits between words and at both ends. Untranscribed sounds (fillers, breaths, crosstalk) then land on it instead of stretching the neighbouring words.
-- **Quality flag:** an utterance whose mean word score (log-probability) is below −3 is marked `low_score`. In the sample, the one such clip had 15 words transcribed against 1.15 s of audio. By speaking rate (>6 words/s), only 6 of 6,208 ArzEn clips look like this.
+- **Quality flag:** an utterance whose mean word score (log-probability) is below −3 is marked `low_score`.
+  - Clear transcript/audio mismatches score below −5. Examples: 15 words against 1.15 s of audio, or 25 words against 3.8 s. By speaking rate (>6 words/s), only 6 of 6,208 ArzEn clips look like this.
+  - Scores from −3 to −4 are mostly 1–3-word clips with laughter ("[LAUGHTER] Okay"). In the first 500 ArzEn clips, 22 (4.4%) fall below −3.
+  - Scores are stored, so the cutoff can be changed when training data is selected; nothing needs re-aligning. Test sets keep every clip.
+- **Known limitation:** Latin script means English, so the rare French word ("Merci") is labeled English.
 - **Speed:** RTF 0.16 on this 4-core CPU: 217 s of audio in 34 s, of which the Viterbi step took 0.3 s. ArzEn (11 h) takes about 2 h on CPU and a few minutes on a GPU.
 - **Command:** `python -m csld align arzen rashad mixat escwa perle [--device cuda]`. It streams audio from Hugging Face and is resumable. Output goes to `data/alignments/<dataset>/`: `utts-*.parquet` (status and score per utterance) and `words-*.parquet` (language, start, end and score per word).
 
@@ -184,3 +189,59 @@ The transcripts say which words are English; a forced aligner says when each wor
 - **B. A, plus test sets in other varieties** *(recommended)*: Mixat (Emirati), Saudi from Perle, and ESCWA (long meetings). This tests the dialect generalization that v1 claimed but never measured.
 - **C. B, plus training on Mixat too:** a model trained on several dialects.
 - **D. Add spliced synthetic code-switching** (as in SAGE, arXiv 2506.22143) only if the silver labels turn out too noisy or too scarce.
+
+---
+
+## Stage 3: the streaming model (options; decision pending)
+
+### What the labels say about the task
+
+These numbers come from the aligned ArzEn clips (`experiments/label_stats.py`; neighbouring words of one language with pauses ≤0.3 s are merged).
+
+*Provisional:* the first 1,000 clips aligned, all from one interviewer (I01): 1.6 h of audio, 958 clips with status `ok`. The table will be updated when the full run finishes.
+
+| | 10% | 25% | median | 75% | 90% | under 0.5 s | under 1 s | under 2 s |
+|---|---|---|---|---|---|---|---|---|
+| English stretch (s) | 0.20 | 0.26 | **0.38** | 0.56 | 0.84 | 67% | **94%** | 99% |
+| Arabic stretch (s) | 0.14 | 0.30 | 0.76 | 1.48 | 2.30 | 37% | 61% | 86% |
+
+- **Language switches:** 27 per minute of audio.
+- **English share:** 19% of labeled speech.
+
+So the model has to decide every 20–100 ms. Anything that labels 1–2 s windows will blur most English words away; that covers v1's approach and most ready-made language-ID models.
+
+### What "on the fly" costs
+
+- **Latency** is the audio chunk the client sends, plus the lookahead the model waits for, plus compute time.
+- **Lookahead:** a model that only looks backward can label each 20 ms frame at once, but it has to guess where a word starts. Waiting 0.2–0.5 s, about one English word, usually recovers most of the accuracy.
+- **Measured for every option:**
+  - LER (the stage 1 metric) on ArzEn dev.
+  - Real-time factor (RTF: compute time divided by audio time) on one CPU core, on 4 cores, and on a GPU.
+  - Latency.
+
+### Options
+
+- **A. A small streaming network trained from scratch.**
+  - Log-mel features, then a few convolution layers, then a small one-directional GRU (or a conformer with limited lookahead).
+  - Outputs one label every 20–40 ms: non-speech, Arabic or English. Speech detection is built in.
+  - About 1–3 M parameters. Estimated RTF about 0.01 on one CPU core and 0.2–0.5 s latency.
+  - Risk: the least accurate option. 11–60 h of labels is little for learning accented-English cues from scratch.
+- **B. A pretrained speech encoder with a light head, on short overlapping windows.**
+  - A base-size multilingual self-supervised model (e.g. mHuBERT-147, 95 M parameters) or a small Whisper encoder, with a frame classifier on top, fine-tuned on our labels.
+  - Likely the most accurate, because pretraining already separates English sounds from Arabic ones.
+  - Heavier: an estimated RTF of 0.05–0.1 per stream on a 4-core CPU (the 300 M aligner measured 0.16), and light work for a GPU.
+  - Latency 0.5–1 s, because these encoders want context on both sides.
+- **C. B teaches A (distillation).**
+  - Train B, then train A to reproduce B's frame outputs on all available audio, including hours with no usable transcript (Seif lecture clips, Mixat train).
+  - Gets A's speed with much of B's accuracy, at the cost of a second training round.
+- **D. Ready-made parts: a voice-activity detector plus a window-level language-ID model** (e.g. Silero VAD + VoxLingua107).
+  - No training needed, but 1–2 s windows can't see 0.4 s English words. Useful as a baseline only.
+
+**Recommendation:** C, reached in steps.
+- First experiment: train A and B on ArzEn train and compare them on ArzEn dev for LER, speed and latency.
+- If A alone comes close to B, ship A and skip distillation.
+
+**The budget depends on three answers:**
+1. The latency target.
+2. Whether the API runs on a CPU or a GPU server.
+3. How many audio streams it must handle at once.
