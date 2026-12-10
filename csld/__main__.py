@@ -1,0 +1,66 @@
+"""Command line: ``python -m csld score --ref REF --hyp HYP``.
+
+REF and HYP are an RTTM file, a folder of RTTMs, or a folder of Praat TextGrids.
+``--hyp all-ar`` / ``--hyp all-en`` score the constant baselines instead of a system.
+``--compare OTHER_HYP`` adds a paired bootstrap comparison against a second system.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from . import baselines
+from .annotation import load
+from .scoring import paired_bootstrap, score
+
+
+def _hyp(arg: str, ref, fmt, tier):
+    if arg in ("all-ar", "all-en"):
+        return baselines.constant_on_reference_speech(ref, arg[-2:])
+    return load(arg, fmt, tier)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="python -m csld")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("score", help="score system output against reference labels")
+    s.add_argument("--ref", required=True)
+    s.add_argument("--hyp", required=True, help="path, or all-ar / all-en for a baseline")
+    s.add_argument("--compare", help="a second system to compare with --hyp")
+    s.add_argument("--ref-format", choices=["rttm", "textgrid"])
+    s.add_argument("--hyp-format", choices=["rttm", "textgrid"])
+    s.add_argument("--tier", default="union", help="TextGrid tier with the language labels")
+    s.add_argument("--collar", type=float, default=0.0, help="seconds ignored around each reference boundary")
+    s.add_argument("--switch-tolerance", type=float, default=0.2)
+    s.add_argument("--json", help="write per-file counts and metrics to this file")
+    a = p.parse_args(argv)
+
+    ref = load(a.ref, a.ref_format, a.tier)
+    if not ref:
+        print(f"no reference files found at {a.ref}", file=sys.stderr)
+        return 1
+    opts = dict(collar=a.collar, switch_tolerance=a.switch_tolerance)
+    rep = score(ref, _hyp(a.hyp, ref, a.hyp_format, a.tier), **opts)
+    print(f"== {a.hyp}\n{rep.summary()}")
+    if rep.extra_hyp:
+        print(f"(ignored {len(rep.extra_hyp)} system files with no reference)")
+
+    if a.compare:
+        other = score(ref, _hyp(a.compare, ref, a.hyp_format, a.tier), **opts)
+        print(f"\n== {a.compare}\n{other.summary()}")
+        d, lo, hi, p_better = paired_bootstrap(rep, other)
+        print(f"\nLER difference ({a.compare} minus {a.hyp}): {100 * d:+.2f} points "
+              f"(95% CI {100 * lo:+.2f} to {100 * hi:+.2f}); lower in {100 * p_better:.1f}% of resamples")
+
+    if a.json:
+        out = {"metrics": rep.metrics, "per_file": {k: vars(v) for k, v in rep.per_file.items()},
+               "missing_hyp": rep.missing_hyp}
+        with open(a.json, "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

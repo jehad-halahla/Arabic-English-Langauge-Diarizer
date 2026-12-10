@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csld"
+version = "0.1.0"
+description = "Arabic/English code-switching language diarization"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+textgrid = ["praat-textgrids>=1.4"]
+dev = ["pytest>=7", "praat-textgrids>=1.4", "pyannote.metrics>=3.2"]
+
+[tool.setuptools]
+packages = ["csld"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

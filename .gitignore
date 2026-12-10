@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+# datasets and generated outputs stay out of git
+data/
+outputs/
