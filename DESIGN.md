@@ -2,6 +2,8 @@
 
 **Goal:** the same task as the graduation project: mark which language, Egyptian Arabic or English, is spoken when in code-switched speech. This time it's done carefully enough that the numbers can be trusted.
 
+**Deployment (requirement added during stage 2):** the model will sit behind an API that other applications call, and it must label audio on the fly, as it streams in. So from stage 3 on, every option is judged on speed and latency as well as accuracy, on CPU as well as GPU. Tools that run only once, offline, to make training labels (such as the forced aligner) are exempt: they never run when the API serves a request.
+
 **Compute:** Google Colab (GPU) for transcription, alignment and training. The `csld` package (scoring and data tools) runs anywhere on a CPU.
 
 **How we work:** one stage at a time. For each stage we lay out the options, pick one, run a small experiment, and record the decision and its numbers here.
@@ -9,13 +11,13 @@
 | # | Stage | Status |
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
-| 2 | Data: test sets, training data, labels | Option B chosen; manifests and splits built (`python -m csld manifests`); word timings next |
+| 2 | Data: test sets, training data, labels | Done: option B; manifests and splits (`python -m csld manifests`); word timings with the MMS aligner (`python -m csld align`) |
 | 3 | Speech detection | – |
 | 4 | Audio features (pretrained encoders, MFCCs, ready-made language detectors) | – |
 | 5 | Classifier | – |
 | 6 | Smoothing / decoding | – |
 | 7 | Text evidence from speech recognition (optional) | – |
-| 8 | Packaging | – |
+| 8 | Packaging: streaming API | – |
 
 ---
 
@@ -52,7 +54,7 @@ python -m csld score --ref textGrids/ --hyp all-ar --compare rttm_outputs_vox/
 
 ---
 
-## Stage 2: data (options; decision pending)
+## Stage 2: data
 
 ### What exists (checked Dec 2026 from dataset cards and sample rows on Hugging Face)
 
@@ -129,16 +131,49 @@ Built with `python -m csld manifests` in about 3.5 minutes, reading only ID and 
 - **ESCWA's transcripts cover only 1.92 of its 2.8 hours,** and every transcribed segment contains English. It looks like only the code-switched stretches were transcribed, so long-form scoring must be limited to the transcribed regions.
 - **The bar to beat:** about 16% of ArzEn's words are English, so labeling everything Arabic is wrong for roughly that share of speech. The exact share by time will come from the word timings.
 
-### Next: word timings (options)
+### Word timings: decision
 
-Word-level language labels are in the transcripts; the timings are not. The options:
+The transcripts say which words are English; a forced aligner says when each word is spoken. Together they give frame labels.
 
-1. **A multilingual forced aligner** (MMS wav2vec2 aligner, which romanizes any script). One model handles Arabic and Latin text in the same utterance. *Recommended.*
-2. **Two single-language aligners,** as WhisperX does. Each utterance must pick one, so English words in Arabic utterances align badly. This is v1's weakness.
-3. **Word timestamps from a code-switching Whisper model.** Less precise, but it could also label audio that has no transcript.
-4. **Montreal Forced Aligner.** Needs pronunciation dictionaries for Egyptian Arabic; the most work.
+**Options:**
 
-**How to judge them:** score the labels each aligner produces against v1's hand labels with `csld score`, which needs the TextGrids. Without the TextGrids, the fallback is alignment confidence plus agreement between two aligners.
+1. **A multilingual forced aligner (MMS).** One wav2vec2 CTC model handles Arabic and Latin text in the same utterance after romanization. **Chosen.**
+2. **Two single-language aligners, as WhisperX does.** Each utterance must pick one, so English words in Arabic utterances align badly. This was v1's weakness.
+3. **Word timestamps from a code-switching Whisper model.** Less precise and much slower: Whisper decodes token by token.
+4. **Montreal Forced Aligner.** Needs Egyptian Arabic pronunciation dictionaries; the most work.
+
+**Why option 1:** it is the most accurate of the four for mixed utterances, and also the fastest: one forward pass per utterance, plus a cheap Viterbi search. Speed matters less than it might seem, though: the aligner runs once, offline, to make labels, and is not part of the API.
+
+**Implementation** (`csld/align.py`, `csld/sources.py`):
+
+- **Model:** `MahmoudAshraf/mms-300m-1130-forced-aligner`, a Hugging Face port of torchaudio's MMS_FA.
+  - Its license is CC-BY-NC 4.0 (non-commercial). It is only used to make labels. If the project ever goes commercial, check whether labels made with it are acceptable.
+- **Text:** words are tagged by script (`csld.text`), then romanized with uroman. Characters with no model letter (digits, symbols) become a wildcard token that matches any letter.
+- **Alignment:** CTC Viterbi in numpy (`ctc_align`), tested against brute-force search on small random cases. This avoids torchaudio's `forced_align`, which recent versions deprecated.
+- **Fillers:** an optional wildcard token sits between words and at both ends. Untranscribed sounds (fillers, breaths, crosstalk) then land on it instead of stretching the neighbouring words.
+- **Quality flag:** an utterance whose mean word score (log-probability) is below −3 is marked `low_score`. In the sample, the one such clip had 15 words transcribed against 1.15 s of audio. By speaking rate (>6 words/s), only 6 of 6,208 ArzEn clips look like this.
+- **Speed:** RTF 0.16 on this 4-core CPU: 217 s of audio in 34 s, of which the Viterbi step took 0.3 s. ArzEn (11 h) takes about 2 h on CPU and a few minutes on a GPU.
+- **Command:** `python -m csld align arzen rashad mixat escwa perle [--device cuda]`. It streams audio from Hugging Face and is resumable. Output goes to `data/alignments/<dataset>/`: `utts-*.parquet` (status and score per utterance) and `words-*.parquet` (language, start, end and score per word).
+
+**Experiment: splice check** (`experiments/align_splice.py`)
+
+- **Method:** with no hand labels, splicing gives a known switch time. Take clip A, which ends in one language, and clip B, which starts in the other. Align A+B with the joined transcript, and count the switch as placed if A's last word ends, and B's first word starts, within 0.2 s of the join.
+- **Data:** 40 pairs from 40 random ArzEn dev clips.
+
+| Pairs | Fillers | Placed within ±0.2 s | Median overshoot | 90th percentile | Words on the wrong side |
+|---|---|---|---|---|---|
+| 36 clean | no | 77.8% | 0.00 s | 0.28 s | 15 / 944 |
+| 36 clean | **yes** | **83.3%** | 0.00 s | 0.28 s | 13 / 944 |
+| 4 with a `low_score` clip | yes | 25% | 0.72 s | 0.80 s | 25 / 97 |
+
+- **By direction** (clean pairs, with fillers): Arabic→English 90.0%, English→Arabic 75.0%.
+- **Reading the results:**
+  - Clean clips align well: most switches land exactly, and the misses are usually 0.2–0.3 s off.
+  - The score flag removes most of the bad cases.
+  - Splice joins fall at pauses, which is easier than a switch mid-sentence. The true accuracy on real switches can only be measured against hand labels.
+- **Pending:** v1's hand-labeled TextGrids. With them, `csld score` can grade these labels directly.
+
+**Status:** ArzEn (all splits) is being aligned on CPU in the development container. The other datasets are about 60 h of audio, mostly MohamedRashad's 8 GB of YouTube clips, so they go to Colab (`notebooks/align_colab.ipynb`).
 
 ### Options considered
 

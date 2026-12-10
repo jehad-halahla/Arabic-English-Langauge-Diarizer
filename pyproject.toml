@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.24"]
 [project.optional-dependencies]
 textgrid = ["praat-textgrids>=1.4"]
 data = ["pandas>=2", "pyarrow>=14", "huggingface_hub>=0.23"]
+align = ["csld[data]", "torch>=2.1", "transformers>=4.40", "soundfile>=0.12", "uroman>=1.3"]
 dev = ["pytest>=7", "praat-textgrids>=1.4", "pyannote.metrics>=3.2"]
 
 [tool.setuptools]

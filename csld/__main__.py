@@ -35,6 +35,15 @@ def _manifests(a) -> int:
     return 0
 
 
+def _align(a) -> int:
+    from .sources import align_dataset
+
+    for d in a.datasets:
+        align_dataset(d, a.manifests, a.out, device=a.device, limit=a.limit, min_score=a.min_score,
+                      cache_dir=a.cache_dir, log=lambda msg: print(msg, flush=True))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m csld")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -51,9 +60,19 @@ def main(argv: list[str] | None = None) -> int:
     mf = sub.add_parser("manifests", help="build per-utterance manifests of all corpora (no audio download)")
     mf.add_argument("--out", default="data/manifests")
     mf.add_argument("--splits", default="splits", help="folder for the committed split lists")
+    al = sub.add_parser("align", help="word timings with the MMS forced aligner (resumable)")
+    al.add_argument("datasets", nargs="+", choices=["arzen", "rashad", "mixat", "escwa", "perle"])
+    al.add_argument("--manifests", default="data/manifests")
+    al.add_argument("--out", default="data/alignments")
+    al.add_argument("--device", default="cpu", help="cpu, or cuda on a GPU machine")
+    al.add_argument("--limit", type=int, help="align at most this many new utterances per dataset")
+    al.add_argument("--min-score", type=float, default=-3.0, help="mean word score below this marks low_score")
+    al.add_argument("--cache-dir", help="Hugging Face download cache")
     a = p.parse_args(argv)
     if a.cmd == "manifests":
         return _manifests(a)
+    if a.cmd == "align":
+        return _align(a)
 
     ref = load(a.ref, a.ref_format, a.tier)
     if not ref:
