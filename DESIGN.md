@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
 | 2 | Data: test sets, training data, labels | Done: option B; manifests and splits (`python -m csld manifests`); word timings with the MMS aligner (`python -m csld align`) |
-| 3 | Streaming model: one network for speech detection, features and classifier | Budget set; experiment A vs B running |
+| 3 | Streaming model: one network for speech detection, features and classifier | Done: B streaming (Whisper-base encoder + head), LER 23.3% on ArzEn dev, 0.5 s latency, RTF 0.23 on 1 CPU thread |
 | 4 | Training and evaluation | – |
 | 5 | Streaming decoding: smoothing with limited lookahead | – |
 | 6 | Text evidence from speech recognition (optional) | – |
@@ -238,7 +238,7 @@ So the model has to decide every 20–100 ms. Anything that labels 1–2 s windo
 - **D. Ready-made parts: a voice-activity detector plus a window-level language-ID model** (e.g. Silero VAD + VoxLingua107).
   - No training needed, but 1–2 s windows can't see 0.4 s English words. Useful as a baseline only.
 
-**Recommendation:** C, reached in steps.
+**Recommendation (before the experiment; see "Decision" below):** C, reached in steps.
 - First experiment: train A and B on ArzEn train and compare them on ArzEn dev for LER, speed and latency.
 - If A alone comes close to B, ship A and skip distillation.
 
@@ -268,4 +268,52 @@ Under this budget all of A, B and C are viable for a single stream on CPU, so ac
   - **Why Whisper rather than mHuBERT-147** (named in the options): mHuBERT-147 is CC-BY-NC-SA, which bars commercial use; Whisper is Apache-2.0 and smaller.
 - **Speed:** measured as a live stream on 1 and 4 CPU threads: RTF, 95th-percentile compute per step, and latency (chunk or hop + lookahead + compute).
 
-RESULTS_PLACEHOLDER
+### Results (ArzEn dev, 1,335 clips, 2.8 h; trained on 3,158 clips, 5.4 h)
+
+Error rates are percent of reference speech. "Wrong language" is speech labelled with the other language.
+
+| | LER (95% CI) | Missed | False alarm | Wrong language | English F1 | Switch F1 | RTF, 1 thread / 4 | Latency |
+|---|---|---|---|---|---|---|---|---|
+| All-Arabic baseline (given the true speech regions) | 20.8 | 0 | 0 | 20.8 | – | – | – | – |
+| A, lookahead 0.2 s | 32.5 (31.3–33.5) | 9.1 | 10.3 | 13.1 | 0.42 | 0.31 | 0.018 / 0.011 | 0.30 s |
+| **B streaming** | **23.3 (22.4–24.1)** | 11.2 | 5.3 | 6.8 | 0.64 | 0.50 | 0.23 / 0.10 | 0.54 s / 0.51 s |
+| B offline (ceiling, not streamable) | 21.0 (20.2–21.8) | 9.6 | 6.0 | 5.4 | 0.70 | 0.57 | – | – |
+
+- **B beats A by a wide margin.** Paired bootstrap on the same clips, B streaming minus A:
+  - LER −9.2 points (95% CI −9.9 to −8.5).
+  - Wrong language −6.3 points.
+  - English F1 +22 points.
+  - Switch F1 +18 points.
+
+  A is 13 times cheaper, but B already fits the budget on one CPU thread, so A's speed buys nothing here.
+- **Streaming costs B about 2 points.** Offline minus streaming: LER −2.3 points (CI −2.7 to −1.8), wrong language −1.4 points, switch F1 +7 points.
+- **LER is not comparable with the baseline's 20.8.** The baseline is handed the true speech regions; the models must find speech themselves.
+  - On the part the baseline does, choosing the language, B streaming is three times better: 6.8% wrong against 20.8%.
+  - Speech detection (missed plus false alarm, 16.5 points) is now most of B's error.
+- **Most false alarms are boundary jitter. Missed speech is not.**
+  - With a 0.1 s forgiveness collar around reference boundaries, B streaming scores LER 17.6: missed 10.8, false alarm 1.6, wrong language 5.1.
+  - With a 0.25 s collar it scores 16.4: missed 12.0, false alarm 0.8, wrong language 3.7.
+- **Where missed speech is.**
+  - 9.5 of the 11.2 points are inside aligned words; only 1.7 are in the short gaps between words that the labels fill in as speech.
+  - Shifting the speech/non-speech decision threshold does not help: 0 is already the best setting.
+  - Missed speech is spread across recordings, from 7% to 18% per recording.
+  - It rises as alignment quality falls: 19% in the quarter of clips with the worst alignment scores, against 7% in the best quarter.
+  - So part of it is probably label error (words placed over silence or noise) and part is hard audio. Without hand labels the two can't be separated.
+- **Other observations:**
+  - B makes too many switches: switch precision 0.41 against recall 0.63. Smoothing at decoding time (stage 5) targets exactly this.
+  - B's learned layer weights stay near uniform (0.32, 0.34, 0.34), so all three encoder depths are used.
+  - All models overfit after epoch 6–7 of 12; the best dev epoch is kept.
+  - GPU speed was not measured, since the container has no GPU. A 20 M-parameter encoder on a 2 s window is light work for any GPU.
+
+Reproduce with `python experiments/stage3_ab.py run ...`; compare saved runs with `python experiments/stage3_ab.py compare a_la0.2 b_wbs_la0 b_wb_la0 --collars 0.1 0.25`. Results are in `results/stage3/`, weights in `data/models/`.
+
+### Decision
+
+**Model B streaming, with a frozen Whisper-base encoder and a small head, is the stage 3 model.**
+- It fits the budget on one CPU thread: RTF 0.23, about 0.5 s latency.
+- Distillation into A (option C) is not needed for speed, so it is set aside.
+- Open levers for B, to try against this result:
+  - a longer encoder window (3–4 s);
+  - more lookahead (up to about 0.5 s, still under 1 s total);
+  - fine-tuning the top encoder layers;
+  - more training data from the Colab notebook.

@@ -102,10 +102,12 @@ def predict(model, examples: list[Example], kind: str, k: int, device: str = "cp
     return preds
 
 
-def evaluate(model, examples: list[Example], refs: dict, kind: str, k: int, device: str = "cpu") -> Report:
+def evaluate(model, examples: list[Example], refs: dict, kind: str, k: int, device: str = "cpu",
+             collar: float = 0.0) -> Report:
     preds = predict(model, examples, kind, k, device)
     hyp = {u: to_segments(p) for u, p in preds.items()}
-    return score({e.utt: refs[e.utt] for e in examples}, hyp, durations={e.utt: e.duration for e in examples})
+    return score({e.utt: refs[e.utt] for e in examples}, hyp, durations={e.utt: e.duration for e in examples},
+                 collar=collar)
 
 
 def train(model, train_ex: list[Example], dev_ex: list[Example], dev_refs: dict, kind: str, k: int, *,

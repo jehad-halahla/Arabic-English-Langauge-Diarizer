@@ -167,6 +167,36 @@ def run(a):
     torch.save(state, f"data/models/{name}.pt")
 
 
+def compare(a):
+    """Paired bootstrap between saved runs, on the same dev clips."""
+    from csld.scoring import paired_bootstrap
+
+    torch.set_num_threads(a.threads)
+    rows, words = _ok_rows(a, ["dev"])
+    words = words[words.utt_id.isin(set(rows.utt_id))]
+    segs = {u: word_segments(g) for u, g in words.groupby("utt_id", sort=False)}
+    dur = dict(zip(rows.utt_id, rows.duration))
+    labels = {u: targets(segs.get(u, []), math.ceil(d / FRAME) + 2) for u, d in dur.items()}
+    refs = {u: segs.get(u, []) for u in dur}
+    reports = {}
+    for name in a.names:
+        info = json.load(open(f"results/stage3/{name}.json"))
+        kind, k = info["features"], int(round(info["lookahead_s"] / FRAME))
+        ex = load_examples(a.store, kind, list(rows.utt_id), labels, dur)
+        net = StreamA() if info["model"] == "a" else HeadB(n_layers=ex[0].x.shape[1], dim=ex[0].x.shape[2])
+        net.load_state_dict(torch.load(f"data/models/{name}.pt"))
+        reports[name] = evaluate(net, ex, refs, kind, k)
+        for c in a.collars:
+            m = evaluate(net, ex, refs, kind, k, collar=c).metrics
+            print(f"{name}  collar {c:.2f} s: LER {100 * m['ler']:.2f}  missed {100 * m['missed']:.2f}  "
+                  f"false alarm {100 * m['false_alarm']:.2f}  wrong language {100 * m['confusion']:.2f}")
+    for i, x in enumerate(a.names):
+        for y in a.names[i + 1:]:
+            for metric in ("ler", "confusion", "en_f1", "switch_f1"):
+                d, lo, hi, p_lower = paired_bootstrap(reports[x], reports[y], metric)
+                print(f"{y} minus {x}  {metric:10s} {100 * d:+6.2f} points  (95% CI {100 * lo:+.2f} to {100 * hi:+.2f})")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--alignments", default="data/alignments")
@@ -187,8 +217,13 @@ def main():
     r.add_argument("--budget", type=int, default=20_000, help="padded label frames per batch")
     r.add_argument("--threads", type=int, default=4)
     r.add_argument("--name")
+    c = sub.add_parser("compare")
+    c.add_argument("names", nargs="+", help="run names, as in results/stage3/<name>.json")
+    c.add_argument("--threads", type=int, default=4)
+    c.add_argument("--collars", type=float, nargs="*", default=[],
+                   help="also score ignoring frames this close (s) to a reference boundary")
     a = p.parse_args()
-    prep(a) if a.cmd == "prep" else run(a)
+    {"prep": prep, "run": run, "compare": compare}[a.cmd](a)
 
 
 if __name__ == "__main__":
