@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
 | 2 | Data: test sets, training data, labels | Done: option B; manifests and splits (`python -m csld manifests`); word timings with the MMS aligner (`python -m csld align`) |
-| 3 | Streaming model: one network for speech detection, features and classifier | Options below; decision pending |
+| 3 | Streaming model: one network for speech detection, features and classifier | Budget set; experiment A vs B running |
 | 4 | Training and evaluation | – |
 | 5 | Streaming decoding: smoothing with limited lookahead | – |
 | 6 | Text evidence from speech recognition (optional) | – |
@@ -192,7 +192,7 @@ The transcripts say which words are English; a forced aligner says when each wor
 
 ---
 
-## Stage 3: the streaming model (options; decision pending)
+## Stage 3: the streaming model
 
 ### What the labels say about the task
 
@@ -241,7 +241,30 @@ So the model has to decide every 20–100 ms. Anything that labels 1–2 s windo
 - First experiment: train A and B on ArzEn train and compare them on ArzEn dev for LER, speed and latency.
 - If A alone comes close to B, ship A and skip distillation.
 
-**The budget depends on three answers:**
-1. The latency target.
-2. Whether the API runs on a CPU or a GPU server.
-3. How many audio streams it must handle at once.
+### Budget (decided)
+
+- **Latency:** under 1 s from speech to label, ideally.
+- **Hardware:** must run on a CPU and on a GPU.
+- **Streams:** one audio stream at a time.
+
+Under this budget all of A, B and C are viable for a single stream on CPU, so accuracy at a given latency decides.
+
+### First experiment: A vs B on ArzEn
+
+`experiments/stage3_ab.py`, run on the 4-core CPU of the development container.
+
+- **Training data:** ArzEn train, clips with alignment status `ok`.
+- **Scoring:** ArzEn dev, against the aligner's labels. These are silver labels, since v1's hand labels are unavailable, and dev is also used to pick the best epoch.
+- **A:** `StreamA`, 1.2 M parameters.
+  - Two 10 ms log-mel frames are stacked into one 20 ms frame, then a linear layer, a causal convolution (5 frames) and a 2-layer one-directional GRU (256 units).
+  - A test checks that feeding audio in chunks gives exactly the output of the whole input, i.e. that it really streams.
+  - Lookahead is given by training it to output frame t−k at frame t.
+- **B:** a frozen `openai/whisper-base` encoder (Apache-2.0, 20.6 M parameters) with `HeadB` on top: a learned mix of encoder layers 2, 4 and 6, then a linear layer and a 1-layer GRU.
+  - Whisper normally pads every input to 30 s; here its positional embeddings are cut to the input length instead.
+  - Measured on 2 shared CPU threads: 32 ms to encode a 2 s window.
+  - **B offline (`wb`):** the encoder sees the whole clip, including the future. This is the accuracy ceiling.
+  - **B streaming (`wbs`):** every 0.24 s the encoder sees the last 2 s of audio and emits the frames that end 0.24 s before the newest audio, so latency is about 0.5 s. Streaming features differ noticeably from offline ones (cosine similarity 0.61 on the last layer), so B is trained on streaming features directly.
+  - **Why Whisper rather than mHuBERT-147** (named in the options): mHuBERT-147 is CC-BY-NC-SA, which bars commercial use; Whisper is Apache-2.0 and smaller.
+- **Speed:** measured as a live stream on 1 and 4 CPU threads: RTF, 95th-percentile compute per step, and latency (chunk or hop + lookahead + compute).
+
+RESULTS_PLACEHOLDER
