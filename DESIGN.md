@@ -178,7 +178,7 @@ The transcripts say which words are English; a forced aligner says when each wor
   - Splice joins fall at pauses, which is easier than a switch mid-sentence. The true accuracy on real switches can only be measured against hand labels.
 - **Pending:** v1's hand-labeled TextGrids. With them, `csld score` can grade these labels directly.
 
-**Status:** ArzEn (all splits) is being aligned on CPU in the development container. The other datasets are about 60 h of audio, mostly MohamedRashad's 8 GB of YouTube clips, so they go to Colab (`notebooks/align_colab.ipynb`).
+**Status:** ArzEn (all 6,208 clips) is aligned; the tables are in `data/alignments/arzen/`, committed. It took about 2.3 h on CPU, slowed by other jobs sharing it. The other datasets are about 60 h of audio, mostly MohamedRashad's 8 GB of YouTube clips, so they go to Colab (`notebooks/align_colab.ipynb`).
 
 ### Options considered
 
@@ -198,15 +198,16 @@ The transcripts say which words are English; a forced aligner says when each wor
 
 These numbers come from the aligned ArzEn clips (`experiments/label_stats.py`; neighbouring words of one language with pauses ≤0.3 s are merged).
 
-*Provisional:* the first 1,000 clips aligned, all from one interviewer (I01): 1.6 h of audio, 958 clips with status `ok`. The table will be updated when the full run finishes.
+All 6,208 ArzEn clips: 11.2 h of audio, 5,999 with status `ok` and 209 (3.4%) `low_score`. By split, `low_score` clips are 105 train, 53 dev, 49 test and 2 test_v1.
 
 | | 10% | 25% | median | 75% | 90% | under 0.5 s | under 1 s | under 2 s |
 |---|---|---|---|---|---|---|---|---|
-| English stretch (s) | 0.20 | 0.26 | **0.38** | 0.56 | 0.84 | 67% | **94%** | 99% |
-| Arabic stretch (s) | 0.14 | 0.30 | 0.76 | 1.48 | 2.30 | 37% | 61% | 86% |
+| English stretch (s) | 0.22 | 0.32 | **0.46** | 0.70 | 1.14 | 54% | **87%** | 98% |
+| Arabic stretch (s) | 0.16 | 0.34 | 0.78 | 1.50 | 2.46 | 35% | 59% | 84% |
 
-- **Language switches:** 27 per minute of audio.
-- **English share:** 19% of labeled speech.
+- **Language switches:** 23 per minute of audio.
+- **English share:** 21% of labeled speech (7.7 h of labeled speech in 11.2 h of audio).
+- **Compared with the first 1,000 clips** (one interviewer, I01), English stretches are a little longer: median 0.46 s instead of 0.38 s.
 
 So the model has to decide every 20–100 ms. Anything that labels 1–2 s windows will blur most English words away; that covers v1's approach and most ready-made language-ID models.
 
