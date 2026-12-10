@@ -1,4 +1,4 @@
-"""Command line: ``python -m csld score --ref REF --hyp HYP``.
+"""Command line: ``python -m csld score --ref REF --hyp HYP`` and ``python -m csld manifests``.
 
 REF and HYP are an RTTM file, a folder of RTTMs, or a folder of Praat TextGrids.
 ``--hyp all-ar`` / ``--hyp all-en`` score the constant baselines instead of a system.
@@ -22,6 +22,19 @@ def _hyp(arg: str, ref, fmt, tier):
     return load(arg, fmt, tier)
 
 
+def _manifests(a) -> int:
+    from pathlib import Path
+
+    from .manifests import build_all, summarize, write_splits
+
+    frames = build_all(a.out)
+    write_splits(frames, a.splits)
+    summary = summarize(frames)
+    summary.to_csv(Path(a.out) / "summary.csv", index=False)
+    print(summary.to_string(index=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m csld")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -35,7 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--collar", type=float, default=0.0, help="seconds ignored around each reference boundary")
     s.add_argument("--switch-tolerance", type=float, default=0.2)
     s.add_argument("--json", help="write per-file counts and metrics to this file")
+    mf = sub.add_parser("manifests", help="build per-utterance manifests of all corpora (no audio download)")
+    mf.add_argument("--out", default="data/manifests")
+    mf.add_argument("--splits", default="splits", help="folder for the committed split lists")
     a = p.parse_args(argv)
+    if a.cmd == "manifests":
+        return _manifests(a)
 
     ref = load(a.ref, a.ref_format, a.tier)
     if not ref:

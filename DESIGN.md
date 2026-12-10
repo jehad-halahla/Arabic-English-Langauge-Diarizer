@@ -9,7 +9,7 @@
 | # | Stage | Status |
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
-| 2 | Data: test sets, training data, labels | Options listed below; decision pending |
+| 2 | Data: test sets, training data, labels | Option B chosen; manifests and splits built (`python -m csld manifests`); word timings next |
 | 3 | Speech detection | – |
 | 4 | Audio features (pretrained encoders, MFCCs, ready-made language detectors) | – |
 | 5 | Classifier | – |
@@ -80,7 +80,67 @@ v1's test clips have ArzEn IDs (e.g. `S10-C03-R10_015378-016145`). Training on t
 2. Split everything else by speaker (ArzEn) or by video (YouTube).
 3. Never train on a test speaker or video.
 
-### Options
+### Decision: option B
+
+| Role | Data |
+|---|---|
+| Train | ArzEn train; the YouTube part of MohamedRashad; the lecture part of Seif-Eldeen-Sameh |
+| Dev | ArzEn dev |
+| Test, in domain | ArzEn test; v1's hand-labeled clips (if the TextGrids are recovered) |
+| Test, other varieties | Mixat test (Emirati), Perle Egyptian and Saudi, ESCWA (long meetings) |
+
+**Split rules** (in `csld/manifests.py`; split lists in `splits/`):
+
+1. **ArzEn** keeps its official speaker-separated splits.
+2. **MohamedRashad's ArzEn rows** duplicate ArzEn utterances (same IDs), so they're dropped.
+3. **MohamedRashad's YouTube rows** go to training, except the videos of v1's labeled YouTube clips.
+4. **Seif-Eldeen-Sameh** stores no clip IDs. Rows whose transcript also appears in MohamedRashad are dropped; the rest are training only.
+5. **Mixat** train is unused in option B.
+
+**Findings while building the splits:**
+
+- **v1's labeled clips are mostly ArzEn training data.** All 101 labeled interview clips are ArzEn utterances: 74 in ArzEn train (58 spoken by the two interviewers, who appear throughout train), 13 in dev and 14 in test.
+  - These clips are never trained on. Their scores will be reported separately for speakers seen in training and unseen speakers (27 clips).
+- **v1 dropped six labeled clips from its evaluation.** v1 labeled 107 clips but scored only 101. The six YouTube clips' TextGrids use `_` where the outputs use `.` (`Epa9CFnSqso_1042_251` vs `Epa9CFnSqso_1042.251`), so they never matched.
+- **The hand labels aren't on Google Drive.** The shared "text grids" folder is empty from Jehad's account. Until the TextGrids are recovered, the in-domain test relies on ArzEn test with labels derived from its transcripts.
+
+### What the manifests contain
+
+Built with `python -m csld manifests` in about 3.5 minutes, reading only ID and transcript columns. English figures come from each word's script; hours are shown where the corpus gives durations.
+
+| Data | Split | Utterances | Hours | Utterances with English | English words | Switches per utterance |
+|---|---|---:|---:|---:|---:|---:|
+| ArzEn | train | 3,263 | 5.42 | 72% | 16.4% | 2.50 |
+| ArzEn | dev | 1,388 | 2.85 | 73% | 15.2% | 2.67 |
+| ArzEn | test | 1,456 | 2.83 | 71% | 17.4% | 2.54 |
+| ArzEn | v1 labeled (`test_v1`) | 101 | 0.27 | 82% | 14.1% | 4.10 |
+| MohamedRashad YouTube | train | 6,138 | ? | 100% | 22.8% | 1.49 |
+| MohamedRashad YouTube | v1 labeled videos (`test_v1`) | 377 | ? | 100% | 19.7% | 1.52 |
+| Seif-Eldeen-Sameh lectures | train | 32,674 | ? | 5% | 1.1% | 0.08 |
+| Mixat | test | 1,585 | 5.94 | 52% | 6.1% | 1.44 |
+| ESCWA | test | 580 | 1.92 | 100% | 20.3% | 2.95 |
+| Perle Egyptian | test | 300 | ? | 100% | 30.6% | 5.66 |
+| Perle Saudi | test | 300 | ? | 100% | 25.4% | 9.84 |
+
+**What the numbers show:**
+
+- **The lecture set is barely code-switched.** Only 5% of its 32,674 non-duplicate clips contain English. Its card suggests otherwise. It's mostly monolingual Arabic, so it's optional, low-priority training data.
+- **MohamedRashad's YouTube part is the best extra training data:** 455 videos, English in every clip.
+- **ESCWA's transcripts cover only 1.92 of its 2.8 hours,** and every transcribed segment contains English. It looks like only the code-switched stretches were transcribed, so long-form scoring must be limited to the transcribed regions.
+- **The bar to beat:** about 16% of ArzEn's words are English, so labeling everything Arabic is wrong for roughly that share of speech. The exact share by time will come from the word timings.
+
+### Next: word timings (options)
+
+Word-level language labels are in the transcripts; the timings are not. The options:
+
+1. **A multilingual forced aligner** (MMS wav2vec2 aligner, which romanizes any script). One model handles Arabic and Latin text in the same utterance. *Recommended.*
+2. **Two single-language aligners,** as WhisperX does. Each utterance must pick one, so English words in Arabic utterances align badly. This is v1's weakness.
+3. **Word timestamps from a code-switching Whisper model.** Less precise, but it could also label audio that has no transcript.
+4. **Montreal Forced Aligner.** Needs pronunciation dictionaries for Egyptian Arabic; the most work.
+
+**How to judge them:** score the labels each aligner produces against v1's hand labels with `csld score`, which needs the TextGrids. Without the TextGrids, the fallback is alignment confidence plus agreement between two aligners.
+
+### Options considered
 
 - **A. Egyptian only.**
   - Train: ArzEn train + the extra lecture clips + the YouTube part of v1's data.

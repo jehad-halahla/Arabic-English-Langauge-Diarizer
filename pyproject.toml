@@ -11,10 +11,14 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 textgrid = ["praat-textgrids>=1.4"]
+data = ["pandas>=2", "pyarrow>=14", "huggingface_hub>=0.23"]
 dev = ["pytest>=7", "praat-textgrids>=1.4", "pyannote.metrics>=3.2"]
 
 [tool.setuptools]
 packages = ["csld"]
+
+[tool.setuptools.package-data]
+csld = ["v1_labeled_ids.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
