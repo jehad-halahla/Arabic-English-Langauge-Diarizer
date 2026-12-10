@@ -116,13 +116,14 @@ def train(model, train_ex: list[Example], dev_ex: list[Example], dev_refs: dict,
     rng = np.random.default_rng(seed)
     model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
-    steps = epochs * len(_batches(train_ex, budget, None))
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps, pct_start=0.1)
+    # batching is shuffled per epoch, so the batch count varies: plan every epoch up front
+    plan = [_batches(train_ex, budget, rng) for _ in range(epochs)]
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=sum(map(len, plan)), pct_start=0.1)
     best, best_state, history = np.inf, None, []
     for ep in range(epochs):
         model.train()
         t0, total, count = time.time(), 0.0, 0
-        for b in _batches(train_ex, budget, rng):
+        for b in plan[ep]:
             X, Y = _collate([train_ex[i] for i in b], kind, k)
             X, Y = X.to(device), Y.to(device)
             logits = _logits(model, X, k, Y.shape[1])
