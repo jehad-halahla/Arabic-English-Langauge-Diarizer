@@ -73,30 +73,31 @@ class WhisperEncoder:
         self.max_frames = self.enc.embed_positions.weight.shape[0]  # 1500 = 30 s
 
     def __call__(self, mel: np.ndarray) -> np.ndarray:
+        n_out = (len(mel) + 1) // 2
+        step = 2 * self.max_frames
+        out = [self.batch(mel[None, i:i + step])[0] for i in range(0, len(mel), step)]
+        return np.concatenate(out)[:n_out]
+
+    def batch(self, mels: np.ndarray) -> np.ndarray:
+        """Encode equal-length inputs at once: (B, frames_10ms <= 3000, 80) -> (B, frames_20ms, layers, d)."""
         torch = self.torch
         F = torch.nn.functional
-        n_out = (len(mel) + 1) // 2
-        out = []
         with torch.inference_mode():
-            for i in range(0, n_out, self.max_frames):
-                piece = mel[2 * i: 2 * (i + self.max_frames)]
-                x = torch.from_numpy(np.ascontiguousarray(piece.T))[None].to(self.device)
-                h = F.gelu(self.enc.conv1(x))
-                h = F.gelu(self.enc.conv2(h)).transpose(1, 2)
-                h = h + self.enc.embed_positions.weight[: h.shape[1]]
-                states = [h]
-                for layer in self.enc.layers:
-                    r = layer(h, attention_mask=None)
-                    h = r[0] if isinstance(r, tuple) else r
-                    states.append(h)
-                states[-1] = self.enc.layer_norm(h)
-                out.append(torch.stack([states[k] for k in self.layers], 2)[0].float().cpu().numpy())
-        feats = np.concatenate(out)
-        return feats[:n_out]
+            x = torch.from_numpy(np.ascontiguousarray(mels.transpose(0, 2, 1), dtype=np.float32)).to(self.device)
+            h = F.gelu(self.enc.conv1(x))
+            h = F.gelu(self.enc.conv2(h)).transpose(1, 2)
+            h = h + self.enc.embed_positions.weight[: h.shape[1]]
+            states = [h]
+            for layer in self.enc.layers:
+                r = layer(h, attention_mask=None)
+                h = r[0] if isinstance(r, tuple) else r
+                states.append(h)
+            states[-1] = self.enc.layer_norm(h)
+            return torch.stack([states[k] for k in self.layers], 2).float().cpu().numpy()
 
 
 def streaming_encoder_features(audio: np.ndarray, enc: WhisperEncoder, window: float = 2.0, hop: float = 0.24,
-                               lookahead: float = 0.24) -> np.ndarray:
+                               lookahead: float = 0.24, batch: int = 16) -> np.ndarray:
     """Encoder features as a live stream would get them.
 
     Every ``hop`` seconds the encoder sees the last ``window`` seconds of audio
@@ -104,6 +105,9 @@ def streaming_encoder_features(audio: np.ndarray, enc: WhisperEncoder, window: f
     seconds before the newest audio. So each frame uses at most ``lookahead``
     seconds of future audio, and waits at most hop + lookahead + compute.
     Times are rounded to whole 20 ms frames.
+
+    Offline, windows of equal length are encoded ``batch`` at a time; the result
+    is the same as one at a time, up to float rounding.
     """
     fs = 320  # samples per 20 ms frame
     n = int(np.ceil(len(audio) / fs))
@@ -111,13 +115,19 @@ def streaming_encoder_features(audio: np.ndarray, enc: WhisperEncoder, window: f
     if W < H + LA:
         raise ValueError("window must cover hop + lookahead")
     out = np.zeros((n, len(enc.layers), enc.dim), dtype=np.float32)
-    a = 0
-    while a < n:
+    groups: dict[int, list[tuple[int, int, int]]] = {}  # window length in samples -> [(a, b, start)]
+    for a in range(0, n, H):
         b = min(a + H, n)
         end = b + LA  # newest audio available, in frames (exclusive)
         start = max(0, end - W)
-        feats = enc(log_mel(audio[start * fs:end * fs], whisper_clamp=True))
-        take = feats[a - start:b - start]
-        out[a:a + len(take)] = take
-        a = b
+        size = min(end * fs, len(audio)) - start * fs
+        groups.setdefault(size, []).append((a, b, start))
+    for size, jobs in groups.items():
+        for i in range(0, len(jobs), batch):
+            part = jobs[i:i + batch]
+            mels = np.stack([log_mel(audio[s * fs:s * fs + size], whisper_clamp=True) for _, _, s in part])
+            feats = enc.batch(mels)
+            for (a, b, s), f in zip(part, feats):
+                take = f[a - s:b - s]
+                out[a:a + len(take)] = take
     return out

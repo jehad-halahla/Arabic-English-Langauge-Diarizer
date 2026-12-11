@@ -14,6 +14,7 @@ Kinds of features:
   mel  log-mel, for model A
   wb   Whisper-base encoder layers 2/4/6 over the whole utterance (offline: sees the future)
   wbs  the same, computed as a live stream would: 2 s windows every 0.24 s, 0.24 s lookahead
+  wbsN the same with N-second windows (e.g. wbs4)
 
 Results go to results/stage3/<name>.json, weights to data/models/<name>.pt.
 """
@@ -37,6 +38,13 @@ from csld.sources import arzen as arzen_audio, read_alignments
 from csld.train import evaluate, load_examples, train
 
 
+def kind_window(kind: str) -> float:
+    """Encoder window in seconds of a streaming feature kind: wbs -> 2, wbs4 -> 4."""
+    if not kind.startswith("wbs"):
+        raise ValueError(f"{kind} is not a streaming encoder kind")
+    return float(kind[3:] or 2)
+
+
 def _ok_rows(a, splits):
     utts, words = read_alignments(a.alignments, "arzen")
     m = pd.read_parquet(Path(a.manifests) / "arzen.parquet")
@@ -54,7 +62,7 @@ def prep(a):
     if a.limit:
         todo = todo.groupby("split").head(a.limit)
     print(f"{len(todo)} utterances to prepare ({len(rows) - len(todo)} done)", flush=True)
-    enc = WhisperEncoder() if {"wb", "wbs"} & set(a.kinds) else None
+    enc = WhisperEncoder() if any(k.startswith("wb") for k in a.kinds) else None
     t0, audio_s = time.time(), 0.0
     for i, (utt, audio) in enumerate(arzen_audio(todo)):
         audio_s += len(audio) / 16000
@@ -63,8 +71,9 @@ def prep(a):
             feats["mel"] = log_mel(audio)
         if "wb" in a.kinds:
             feats["wb"] = enc(log_mel(audio, whisper_clamp=True))
-        if "wbs" in a.kinds:
-            feats["wbs"] = streaming_encoder_features(audio, enc)
+        for k in a.kinds:
+            if k.startswith("wbs"):
+                feats[k] = streaming_encoder_features(audio, enc, window=kind_window(k))
         for k, x in feats.items():
             np.save(store / k / f"{utt}.npy", x.astype(np.float16))
         if (i + 1) % 250 == 0:
@@ -108,7 +117,7 @@ def stream_speed_b(head, enc, seconds=60.0, window=2.0, hop=0.24, lookahead=0.24
             _, state = head(x, state)
             times.append(time.perf_counter() - t)
     times = np.array(times[2:])
-    return dict(threads=threads, hop_s=hop, rtf=float(times.mean() / hop),
+    return dict(threads=threads, window_s=window, hop_s=hop, rtf=float(times.mean() / hop),
                 compute_p95_ms=float(1000 * np.quantile(times, 0.95)),
                 latency_s=float(hop + lookahead + np.quantile(times, 0.95)))
 
@@ -151,7 +160,8 @@ def run(a):
         speed = [stream_speed_a(net, k, threads=t) for t in (1, 4)]
     else:
         enc = WhisperEncoder()
-        speed = [stream_speed_b(net, enc, threads=t) for t in (1, 4)]
+        window = kind_window(kind) if kind.startswith("wbs") else 2.0
+        speed = [stream_speed_b(net, enc, window=window, threads=t) for t in (1, 4)]
     for s in speed:
         print(f"stream speed: {s}")
 
