@@ -16,8 +16,8 @@
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
 | 2 | Data: test sets, training data, labels | Done: option B; manifests and splits (`python -m csld manifests`); word timings with the MMS aligner (`python -m csld align`) |
-| 3 | Streaming model: one network for speech detection, features and classifier | Done: B streaming (Whisper-base encoder + head), LER 23.3% on ArzEn dev, 0.5 s latency, RTF 0.23 on 1 CPU thread. **Next: several window lengths merged by confidence (planned, below)** |
-| 4 | Training and evaluation | – |
+| 3 | Streaming model: one network for speech detection, features and classifier | Done: B streaming (Whisper-base encoder + head), LER 23.3% on ArzEn dev, 0.5 s latency, RTF 0.23 on 1 CPU thread. Then 4 s + 6 s windows, averaged (chosen): 21.7% on the dev streams (−1.5 points), RTF about 0.85 on 1 CPU thread and 0.40 on 4, under 0.7 s latency |
+| 4 | Training and evaluation | **Next** |
 | 5 | Streaming decoding: smoothing with limited lookahead | – |
 | 6 | Text evidence from speech recognition (optional) | – |
 | 7 | API: streaming service | – |
@@ -317,7 +317,7 @@ Reproduce with `python experiments/stage3_ab.py run ...`; compare saved runs wit
 - It fits the budget on one CPU thread: RTF 0.23, about 0.5 s latency.
 - Distillation into A (option C) is not needed for speed, so it is set aside.
 - Open levers for B, to try against this result:
-  - a longer encoder window (3–4 s);
+  - a longer encoder window (3–4 s): done, see "Several window lengths, merged by confidence" below;
   - more lookahead (up to about 0.5 s, still under 1 s total);
   - fine-tuning the top encoder layers;
   - more training data from the Colab notebook.
@@ -350,7 +350,7 @@ Reproduce with `python experiments/stage3_ab.py run ...`; compare saved runs wit
 
   These need a real noise set, for example MUSAN (CC-BY 4.0).
 
-### Next: several window lengths, merged by confidence (planned)
+### Several window lengths, merged by confidence
 
 **Idea (from the owner):**
 - Run the encoder on more than one window length, for example 2, 4 and 6 s, each with its own head.
@@ -388,18 +388,94 @@ The fitted parts of methods 2 and 3 (temperatures, merge layer) must not be scor
 - ArzEn dev clips have a median length of 5.7 s, so a 6 s window is full for only 40% of dev audio. Per-clip scores therefore undersell long windows.
 - Training clips have the same problem. If long windows look promising, also train on joined training clips (consecutive clips of a recording, with silence or noise gaps), the way the streams are built.
 
-**Steps (GPU):**
+**What was run** (on the owner's laptop: RTX 5060 Laptop GPU, 8 GB):
 
 ```
-python experiments/stage3_ab.py prep --kinds wbs wbs4 wbs6 --batch 64
-python experiments/stage3_ab.py run --model b --features wbs4 --epochs 12
-python experiments/stage3_ab.py run --model b --features wbs6 --epochs 12
-python experiments/stage3_stream.py b_wbs_la0 b_wbs4_la0 b_wbs6_la0 --batch 64
+python experiments/stage3_ab.py --store <features dir> prep --kinds wbs wbs4 wbs6 --batch 64
+python experiments/stage3_ab.py --store <features dir> run --model b --features wbs4 --epochs 12
+python experiments/stage3_ab.py --store <features dir> run --model b --features wbs6 --epochs 12
+python experiments/stage3_ab.py --store <features dir> compare b_wbs_la0 b_wbs4_la0 b_wbs6_la0
+python experiments/stage3_fusion.py b_wbs_la0 b_wbs4_la0 b_wbs6_la0 --batch 64
 ```
 
-- `b_wbs_la0` (2 s) is already trained; its weights are in `data/models/`.
-- Still to write: `experiments/stage3_fusion.py`. It should:
-  - compute each head's per-frame probabilities on the dev streams;
-  - fit and score the three merge methods with the two-fold split above;
-  - report LER and the silence numbers for each window combination, next to its cost from the table above.
-- Record the results and a decision here.
+- **Features** for the three window lengths on ArzEn train and dev (4,493 clips, 8.2 h): 27 minutes on the GPU, about 4.3 GB per window length.
+- **Same features as before:** the 2 s model, re-scored on features made with newer `transformers` on the GPU, gives LER 23.28%, as in the cloud container.
+- **Training:** each head trains in 3–4 minutes on the GPU. Like the 2 s head, both are best at epoch 4 of 12.
+- **`experiments/stage3_fusion.py`:**
+  - runs every head over the continuous dev streams of `stage3_stream.py`: 13 recordings plus 4 idle streams, 3.95 h;
+  - caches each head's per-frame probabilities;
+  - scores every single window and every merge of two or three;
+  - fits the fitted merges on one half of the streams and scores them on the other, then swaps the halves.
+- **Long streams on a GPU:** cuDNN's GRU rejects a whole 15-minute stream in one call. The heads now run over long streams in chunks with their state carried over (`csld.models.run_in_chunks`); a test checks this equals one call.
+
+**Results per clip** (1,335 dev clips):
+
+| | LER (95% CI) | Missed | False alarm | Wrong language | English F1 | LER vs 2 s (95% CI) |
+|---|---|---|---|---|---|---|
+| 2 s | 23.28 (22.4–24.1) | 11.24 | 5.25 | 6.78 | 0.64 | – |
+| 4 s | 22.78 (21.9–23.7) | 10.83 | 5.40 | 6.55 | 0.64 | −0.50 (−0.74 to −0.24) |
+| 6 s | 22.71 (21.9–23.6) | 10.82 | 5.38 | 6.51 | 0.66 | −0.57 (−0.84 to −0.32) |
+
+**Results in continuous streams** (clip parts of the dev streams; RTF from the cost table above):
+
+| | LER (95% CI) | Missed | False alarm | Wrong language | Switch F1 | Speech in −35 dBFS gaps¹ | RTF, 1 thread | LER vs 2 s (95% CI) |
+|---|---|---|---|---|---|---|---|---|
+| 2 s | 23.26 (22.4–24.1) | 11.11 | 5.47 | 6.69 | 0.50 | 0.45% | 0.22 | – |
+| 4 s | 22.18 (21.3–23.0) | 10.72 | 5.37 | 6.09 | 0.51 | 0.75% | 0.35 | −1.08 (−1.33 to −0.79) |
+| 6 s | 22.25 (21.5–23.1) | 10.75 | 5.40 | 6.09 | 0.52 | 0.03% | 0.53 | −1.02 (−1.32 to −0.71) |
+| 2 + 4 s, average | 22.13 (21.3–23.0) | 10.73 | 5.35 | 6.05 | 0.53 | 0.45% | 0.57 | −1.13 (−1.30 to −0.97) |
+| 2 + 6 s, average | 21.90 (21.1–22.7) | 10.76 | 5.32 | 5.82 | 0.54 | 0.10% | 0.74 | −1.36 (−1.55 to −1.17) |
+| **4 + 6 s, average** | **21.72 (20.9–22.6)** | 10.60 | 5.33 | 5.79 | 0.54 | 0.09% | 0.88 | **−1.54 (−1.80 to −1.25)** |
+| 2 + 4 + 6 s, average | 21.71 (20.9–22.6) | 10.63 | 5.31 | 5.77 | 0.54 | 0.14% | 1.10 | −1.55 (−1.74 to −1.34) |
+
+¹ Away from edges, as in the silence table above.
+- Digital silence and −60 dBFS noise stay at or below 0.05% for every system.
+- At −45 dBFS, only 4 s alone goes above 0.05%, with 0.25%.
+- The 2-minute idle streams get no speech at all from any system.
+
+**Merge methods** (on 4 + 6 s; the other combinations rank the same way):
+
+| Method | LER | Missed | False alarm | Wrong language |
+|---|---|---|---|---|
+| Average | 21.72 | 10.60 | 5.33 | 5.79 |
+| Most confident window (highest probability) | 21.73 | 10.55 | 5.37 | 5.81 |
+| Most confident window (lowest entropy) | 21.73 | 10.44 | 5.46 | 5.83 |
+| Learned (logistic regression over log-probabilities) | 21.97 | 11.36 | 4.85 | 5.76 |
+
+**Paired comparisons in the streams:**
+- 6 s minus 4 s: LER +0.06 (−0.17 to +0.30). A tie.
+- 4 + 6 s average minus 4 s: LER −0.47 (−0.60 to −0.33); wrong language −0.31; switch F1 +2.4 points (+1.5 to +3.3).
+- 2 + 4 + 6 s minus 4 + 6 s: LER −0.01 (−0.12 to +0.10). The 2 s window adds nothing.
+
+**What the results show:**
+- **Longer windows help, and per-clip scores undersell them, as expected.** The gain over 2 s is about 0.5 points per clip and about 1 point in streams, where long windows are full.
+- **4 s and 6 s alone are equally good.**
+  - 6 s finds more English: English F1 0.68 against 0.66 in the streams.
+  - 6 s makes almost no phantom speech in noise; 4 s makes the most of the three.
+- **Merging two windows adds about half a point** on top of the better one, mostly in the language decision (wrong language 5.8% against 6.1%) and in switch placement.
+- **Averaging is enough.**
+  - Picking the most confident window gives the same LER.
+  - The learned merge trades missed speech for false alarms and loses 0.25 points.
+  - The heads are slightly underconfident, not overconfident: fitted temperatures are 0.88–0.94.
+- **The gain matches the expected bound.** The offline (whole-clip) model was 2.3 points better than 2 s streaming; 4 + 6 s recovers 1.5 of them.
+- **Missed speech barely moves** (11.1% to 10.6%), as expected: it tracks label quality.
+
+**Speed on the owner's laptop** (`stage3_ab.py run`; a live stream, one window alone):
+
+| Window | RTF, 1 CPU thread | RTF, 4 threads | RTF, GPU | Latency, 1 thread |
+|---|---|---|---|---|
+| 4 s | 0.33 | 0.17 | 0.032 | 0.56 s |
+| 6 s | 0.49 | 0.23 | 0.038 | 0.61 s |
+
+Both windows together cost the sum: RTF about 0.82 on 1 thread, 0.40 on 4 threads and 0.07 on the GPU. Latency stays under about 0.7 s, since the lookahead is unchanged.
+
+**Options:**
+1. **4 + 6 s, averaged.** The best: −1.5 points against 2 s. Runs comfortably on 2 or more CPU cores or a GPU; on 1 thread it uses about 85% of real time.
+2. **4 s alone.** Two thirds of the gain (−1.1 points) at RTF 0.35 on 1 thread.
+3. **Keep 2 s.**
+
+**Recommendation:** option 1, with option 2 as the fallback on a single-core machine. The 4 s head is part of the pair, so the fallback only switches off the 6 s window; there is no second model to maintain.
+
+**Decision (owner): option 1.**
+- The stage 3 model is now two streaming heads on the frozen Whisper-base encoder, one on a 4 s window (`b_wbs4_la0`) and one on a 6 s window (`b_wbs6_la0`), with their probabilities averaged per 20 ms frame.
+- On a single-core machine, only the 4 s head runs.

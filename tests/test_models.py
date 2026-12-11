@@ -38,6 +38,19 @@ def test_stream_a_chunked_equals_whole():
     assert torch.allclose(whole, torch.cat(parts, 1), atol=1e-5)
 
 
+def test_run_in_chunks_equals_whole():
+    """Feeding HeadB a long stream in chunks, state carried over, gives the output of one call."""
+    torch = pytest.importorskip("torch")
+    from csld.models import HeadB, run_in_chunks
+
+    torch.manual_seed(0)
+    head = HeadB(n_layers=3, dim=16, d=8).eval()
+    x = torch.randn(1, 103, 3, 16)
+    with torch.no_grad():
+        whole, _ = head(x)
+        assert torch.allclose(whole, run_in_chunks(head, x, chunk=10), atol=1e-5)
+
+
 def test_head_b_shapes():
     torch = pytest.importorskip("torch")
     from csld.models import HeadB

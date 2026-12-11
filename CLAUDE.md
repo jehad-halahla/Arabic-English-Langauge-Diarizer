@@ -3,7 +3,7 @@
 This project labels live audio of Egyptian Arabic–English code-switched speech as non-speech, Arabic or English, every 20 ms, as it streams in. It will sit behind an API that other applications call.
 
 - **Branch `v2`** is the rebuild. `main` holds v1, the graduation project, unchanged.
-- **`DESIGN.md` is the design log.** Read it first: the stage table at the top shows where the work stands, and each stage section records its options, decision and numbers. The current task is the "Next" section at the end of stage 3.
+- **`DESIGN.md` is the design log.** Read it first: the stage table at the top shows where the work stands, and each stage section records its options, decision and numbers. Stage 3 is done: 4 s and 6 s encoder windows, averaged. The next task is stage 4 (training and evaluation): lay out its options with the owner.
 
 ## How we work
 
@@ -38,13 +38,14 @@ This project labels live audio of Egyptian Arabic–English code-switched speech
 - `experiments/`:
   - `stage3_ab.py`: prep, run and compare;
   - `stage3_stream.py`: continuous streams, silence and noise gaps;
+  - `stage3_fusion.py`: several window lengths on the streams, merged per frame;
   - `align_splice.py`, `label_stats.py`.
 - `data/`:
   - Tracked in git: `manifests/` (fixed splits), `alignments/` (word timings) and `models/` (trained weights).
-  - Not tracked: `features/` (rebuilt with `stage3_ab.py prep`).
+  - Not tracked: `features/` (rebuilt with `stage3_ab.py prep`, about 4.3 GB per window length; `--store` puts them elsewhere, e.g. outside a synced folder) and `fusion_cache/`.
   - ArzEn audio downloads itself from Hugging Face (`marioraafat10/arzen-clean`) when needed.
 - `results/stage3/*.json` holds every run's scores and speeds.
-- `tests/`: run with `pytest -q`. All 101 pass.
+- `tests/`: run with `pytest -q`. All 102 pass.
 
 ## Setup
 

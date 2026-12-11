@@ -58,5 +58,15 @@ class HeadB(nn.Module):
         return self.out(x), h
 
 
+def run_in_chunks(model: nn.Module, x: torch.Tensor, chunk: int = 5_000) -> torch.Tensor:
+    """Logits of a streaming model over a long input, fed ``chunk`` frames at a time with its state
+    carried over, as a live stream would. Same output as one call; cuDNN's GRU rejects very long inputs."""
+    outs, state = [], None
+    for i in range(0, x.shape[1], chunk):
+        out, state = model(x[:, i:i + chunk], state)
+        outs.append(out)
+    return torch.cat(outs, 1)
+
+
 def n_params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)

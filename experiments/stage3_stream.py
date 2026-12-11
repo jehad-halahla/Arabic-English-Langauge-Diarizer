@@ -33,7 +33,7 @@ from stage3_ab import _ok_rows, kind_window  # noqa: E402
 from csld.annotation import Segment  # noqa: E402
 from csld.features import WhisperEncoder, streaming_encoder_features  # noqa: E402
 from csld.frames import FRAME, to_segments, word_segments  # noqa: E402
-from csld.models import HeadB  # noqa: E402
+from csld.models import HeadB, run_in_chunks  # noqa: E402
 from csld.scoring import score  # noqa: E402
 from csld.sources import arzen as arzen_audio  # noqa: E402
 
@@ -121,6 +121,23 @@ def _gap_summary(acc):
             for kind, o in acc.items()}
 
 
+def score_streams(preds: dict[str, np.ndarray], streams: dict, segs: dict):
+    """Score one system's frame classes (stream -> (T,) array) on the streams.
+
+    Returns (report on the clip parts, gap summary, idle summary)."""
+    clip_ref, clip_hyp, clip_dur, gaps, idle = {}, {}, {}, {}, {}
+    for rec, st in streams.items():
+        pr = preds[rec]
+        if st.get("idle"):
+            _merge(idle, gap_stats(pr, st["gaps"], 0.0, 0.0))
+            continue
+        for t0, t1, u in st["clips"]:
+            i0, i1 = int(round(t0 / FRAME)), int(round(t1 / FRAME))
+            clip_ref[u], clip_hyp[u], clip_dur[u] = segs.get(u, []), to_segments(pr[i0:i1]), t1 - t0
+        _merge(gaps, gap_stats(pr, st["gaps"]))
+    return score(clip_ref, clip_hyp, durations=clip_dur), _gap_summary(gaps), _gap_summary(idle)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("names", nargs="+")
@@ -159,24 +176,14 @@ def main():
             feats = torch.from_numpy(feats)[None].to(a.device)
             with torch.inference_mode():
                 for n in names:
-                    preds[n][rec] = nets[n](feats)[0][0].argmax(-1).cpu().numpy()
+                    preds[n][rec] = run_in_chunks(nets[n], feats)[0].argmax(-1).cpu().numpy()
             print(f"  window {window:g} s: {rec} done", flush=True)
 
     out = {}
     for n in a.names:
-        clip_ref, clip_hyp, clip_dur, gaps, idle = {}, {}, {}, {}, {}
-        for rec, st in streams.items():
-            pr = preds[n][rec]
-            if st.get("idle"):
-                _merge(idle, gap_stats(pr, st["gaps"], 0.0, 0.0))
-                continue
-            for t0, t1, u in st["clips"]:
-                i0, i1 = int(round(t0 / FRAME)), int(round(t1 / FRAME))
-                clip_ref[u], clip_hyp[u], clip_dur[u] = segs.get(u, []), to_segments(pr[i0:i1]), t1 - t0
-            _merge(gaps, gap_stats(pr, st["gaps"]))
-        rep = score(clip_ref, clip_hyp, durations=clip_dur)
-        res = dict(clips=rep.metrics, clips_ler_ci=rep.bootstrap("ler"), gaps=_gap_summary(gaps),
-                   idle=_gap_summary(idle), speech_level_dbfs=speech_db, max_gap_s=a.max_gap, idle_s=a.idle)
+        rep, gaps, idle = score_streams(preds[n], streams, segs)
+        res = dict(clips=rep.metrics, clips_ler_ci=rep.bootstrap("ler"), gaps=gaps,
+                   idle=idle, speech_level_dbfs=speech_db, max_gap_s=a.max_gap, idle_s=a.idle)
         out[n] = res
         m = res["clips"]
         print(f"\n== {n}\n  clips in streams: LER {100 * m['ler']:.2f} (missed {100 * m['missed']:.2f}, false alarm "

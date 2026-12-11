@@ -1,0 +1,2058 @@
+{
+ "streams": 17,
+ "folds": [
+  [
+   "C03-R25-S25",
+   "C03-R28-S28",
+   "C03-R13-S13",
+   "C03-R20-S20",
+   "C03-R38-S38",
+   "C03-R31-S31",
+   "C03-R03-S03",
+   "idle-pink-35",
+   "idle-pink-60"
+  ],
+  [
+   "C03-R29-S29",
+   "C03-R21-S21",
+   "C03-R06-S06",
+   "C03-R34-S34",
+   "C03-R01-S01",
+   "C03-R37-S37",
+   "idle-pink-45",
+   "idle-silence"
+  ]
+ ],
+ "speech_level_dbfs": -24.420177459716797,
+ "max_gap_s": 10.0,
+ "idle_s": 120.0,
+ "temperatures": [
+  {
+   "b_wbs_la0": 0.8790940642356873,
+   "b_wbs4_la0": 0.9257814884185791,
+   "b_wbs6_la0": 0.8812823295593262
+  },
+  {
+   "b_wbs_la0": 0.9009366035461426,
+   "b_wbs4_la0": 0.9359694719314575,
+   "b_wbs6_la0": 0.8885603547096252
+  }
+ ],
+ "systems": [
+  {
+   "system": "2s",
+   "runs": [
+    "b_wbs_la0"
+   ],
+   "windows_s": [
+    2.0
+   ],
+   "method": "single",
+   "clips": {
+    "ler": 0.23261856037014003,
+    "missed": 0.11106860040928913,
+    "false_alarm": 0.05469644393036172,
+    "confusion": 0.06685351603048917,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8854021118330117,
+    "ar_recall": 0.8949213877119847,
+    "ar_f1": 0.8901363002928717,
+    "en_precision": 0.7918717683557395,
+    "en_recall": 0.5451891722556856,
+    "en_f1": 0.6457744756571683,
+    "bac": 0.8385774858827368,
+    "switch_precision": 0.41101469806977153,
+    "switch_recall": 0.6358904109589041,
+    "switch_f1": 0.4993008497364741
+   },
+   "clips_ler_ci": [
+    0.22413927933174735,
+    0.24138127407758786
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.00040678256401472984,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0023821185270938156,
+     "inner_speech_share": 0.0003523874248030407,
+     "bursts_per_min": 0.6040927282337839
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.002067933826117564,
+     "inner_speech_share": 0.00024776393052699386,
+     "bursts_per_min": 0.1486583583161963
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0078383206788745,
+     "inner_speech_share": 0.004457203293797687,
+     "bursts_per_min": 2.2663745561683157
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 52,
+   "rtf_1thread": 0.21666666666666667
+  },
+  {
+   "system": "4s",
+   "runs": [
+    "b_wbs4_la0"
+   ],
+   "windows_s": [
+    4.0
+   ],
+   "method": "single",
+   "clips": {
+    "ler": 0.22183764866387917,
+    "missed": 0.10717442239819686,
+    "false_alarm": 0.053738470207907195,
+    "confusion": 0.0609247560577751,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8894599364110976,
+    "ar_recall": 0.9044140509397142,
+    "ar_f1": 0.8968746633381268,
+    "en_precision": 0.8185951971836883,
+    "en_recall": 0.5562675324305469,
+    "en_f1": 0.6624049377273229,
+    "bac": 0.8485987902589909,
+    "switch_precision": 0.42786615469007133,
+    "switch_recall": 0.6410958904109589,
+    "switch_f1": 0.5132141682201996
+   },
+   "clips_ler_ci": [
+    0.2131413647518703,
+    0.230205231862944
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0005138306071765008,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0023375929471481367,
+     "inner_speech_share": 0.000302046364116892,
+     "bursts_per_min": 0.30204636411689195
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.004333861316437874,
+     "inner_speech_share": 0.002527192091375337,
+     "bursts_per_min": 1.040608508213374
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.01092005359535507,
+     "inner_speech_share": 0.007504217974868423,
+     "bursts_per_min": 4.5327491123366315
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 85,
+   "rtf_1thread": 0.3541666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.01078091170626086,
+     "ci_low": -0.013286481792962119,
+     "ci_high": -0.007945614139446446,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.005928759972714068,
+     "ci_low": -0.007765291746992737,
+     "ci_high": -0.003982318105864194,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.013913318483725512,
+     "ci_low": 0.0009576167343932819,
+     "ci_high": 0.026228807419365428,
+     "p_lower": 0.017
+    }
+   }
+  },
+  {
+   "system": "6s",
+   "runs": [
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    6.0
+   ],
+   "method": "single",
+   "clips": {
+    "ler": 0.22245751401370237,
+    "missed": 0.10754218940000583,
+    "false_alarm": 0.05403505649968873,
+    "confusion": 0.06088026811400782,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.9002164682374495,
+    "ar_recall": 0.8911078395013168,
+    "ar_f1": 0.8956389958300782,
+    "en_precision": 0.7744638985552128,
+    "en_recall": 0.6052942600424339,
+    "en_f1": 0.6795082884409417,
+    "bac": 0.8704742173186866,
+    "switch_precision": 0.4179054618339736,
+    "switch_recall": 0.6854794520547945,
+    "switch_f1": 0.5192487288575283
+   },
+   "clips_ler_ci": [
+    0.21464998436650035,
+    0.2307067700720419
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004496017812794382,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0014248185582617211,
+     "inner_speech_share": 0.00045306954617533793,
+     "bursts_per_min": 0.07551159102922299
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0016059486096444912,
+     "inner_speech_share": 0.00027254032357969325,
+     "bursts_per_min": 0.07432917915809815
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0020321572130415364,
+     "inner_speech_share": 0.0003021832741557754,
+     "bursts_per_min": 0.22663745561683157
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 126,
+   "rtf_1thread": 0.525,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.010161046356437664,
+     "ci_low": -0.013156748265936654,
+     "ci_high": -0.007130372614615758,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.00597324791648135,
+     "ci_low": -0.008356097719304548,
+     "ci_high": -0.0035531965057249955,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.01994787912105417,
+     "ci_low": 0.005614951925333248,
+     "ci_high": 0.03387208130805191,
+     "p_lower": 0.001
+    }
+   }
+  },
+  {
+   "system": "2s+4s avg",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0
+   ],
+   "method": "avg",
+   "clips": {
+    "ler": 0.22127413470949395,
+    "missed": 0.10729602277782728,
+    "false_alarm": 0.05345671323071465,
+    "confusion": 0.060521398700952,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8888631363633033,
+    "ar_recall": 0.9050958444312085,
+    "ar_f1": 0.8969060492500394,
+    "en_precision": 0.8258225809868852,
+    "en_recall": 0.5550286926680624,
+    "en_f1": 0.6638734181527091,
+    "bac": 0.8479412667201186,
+    "switch_precision": 0.44802454929037205,
+    "switch_recall": 0.64,
+    "switch_f1": 0.5270758122743682
+   },
+   "clips_ler_ci": [
+    0.21254253020989933,
+    0.22988103863924197
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004067825640147298,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0016029208780444365,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.002309926082365364,
+     "inner_speech_share": 0.00029731671663239264,
+     "bursts_per_min": 0.4459750749485889
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.007949977668602054,
+     "inner_speech_share": 0.004532749112336631,
+     "bursts_per_min": 2.115282919090428
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 137,
+   "rtf_1thread": 0.5708333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.011344425660646085,
+     "ci_low": -0.01303303153690513,
+     "ci_high": -0.009687477414995463,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.006332117329537167,
+     "ci_low": -0.007452950974194411,
+     "ci_high": -0.005280596669729785,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.027774962537894077,
+     "ci_low": 0.01843427641899392,
+     "ci_high": 0.03754671295306209,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s maxprob",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0
+   ],
+   "method": "maxprob",
+   "clips": {
+    "ler": 0.2213749740486996,
+    "missed": 0.10680962125930547,
+    "false_alarm": 0.053812616780852494,
+    "confusion": 0.060752736008541634,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8885494106314306,
+    "ar_recall": 0.9053355959886572,
+    "ar_f1": 0.8968639653831959,
+    "en_precision": 0.8242629187361294,
+    "en_recall": 0.5553419624930579,
+    "en_f1": 0.6635925881812453,
+    "bac": 0.8477133843893848,
+    "switch_precision": 0.4437048307341194,
+    "switch_recall": 0.6391780821917808,
+    "switch_f1": 0.5237988325101033
+   },
+   "clips_ler_ci": [
+    0.21266429483676252,
+    0.22992239891117136
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.000428192172647084,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.002293067367202458,
+     "inner_speech_share": 0.0003272168944599663,
+     "bursts_per_min": 0.5285811372045609
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.002309926082365364,
+     "inner_speech_share": 0.00029731671663239264,
+     "bursts_per_min": 0.4459750749485889
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.007860652076820008,
+     "inner_speech_share": 0.004457203293797687,
+     "bursts_per_min": 2.115282919090428
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 137,
+   "rtf_1thread": 0.5708333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.01124358632144043,
+     "ci_low": -0.012873535018211113,
+     "ci_high": -0.009556294758354945,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.006100780021947534,
+     "ci_low": -0.007177330391272594,
+     "ci_high": -0.005027685292736074,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.02449798277362919,
+     "ci_low": 0.01563483351004897,
+     "ci_high": 0.03430378215233561,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s minent",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0
+   ],
+   "method": "minent",
+   "clips": {
+    "ler": 0.2217190141471666,
+    "missed": 0.10584868167393321,
+    "false_alarm": 0.05509090369843131,
+    "confusion": 0.06077942877480209,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8879561387080336,
+    "ar_recall": 0.9058188452216394,
+    "ar_f1": 0.8967985520791625,
+    "en_precision": 0.8207695368954611,
+    "en_recall": 0.5579905164680252,
+    "en_f1": 0.6643383911163856,
+    "bac": 0.8481981168055395,
+    "switch_precision": 0.4302025782688766,
+    "switch_recall": 0.64,
+    "switch_f1": 0.5145374449339207
+   },
+   "clips_ler_ci": [
+    0.21308352997019928,
+    0.23047339915452136
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004924209985441466,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0024266441070394944,
+     "inner_speech_share": 0.0003272168944599663,
+     "bursts_per_min": 0.5285811372045609
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0029699049630411826,
+     "inner_speech_share": 0.0010158321151606748,
+     "bursts_per_min": 0.9662793290552759
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.007949977668602056,
+     "inner_speech_share": 0.004683840749414519,
+     "bursts_per_min": 1.7375538263957087
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 137,
+   "rtf_1thread": 0.5708333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.010899546222973427,
+     "ci_low": -0.012491047621223723,
+     "ci_high": -0.009261284325160999,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.0060740872556870815,
+     "ci_low": -0.007162773173059085,
+     "ci_high": -0.0049631138224505095,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.015236595197446634,
+     "ci_low": 0.006418225530982722,
+     "ci_high": 0.024425817579260302,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s learned",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0
+   ],
+   "method": "learned",
+   "clips": {
+    "ler": 0.2237506302458703,
+    "missed": 0.11657917371059114,
+    "false_alarm": 0.04847999525461946,
+    "confusion": 0.05869146128065969,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8968645222817551,
+    "ar_recall": 0.8948352269960258,
+    "ar_f1": 0.8958487254398244,
+    "en_precision": 0.8189680384374344,
+    "en_recall": 0.5582468281430216,
+    "en_f1": 0.6639288042880003,
+    "bac": 0.8582169951733312,
+    "switch_precision": 0.43241292185526076,
+    "switch_recall": 0.6564383561643835,
+    "switch_f1": 0.5213796104885213
+   },
+   "clips_ler_ci": [
+    0.21520872344707123,
+    0.23217532766989385
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0001284576517941252,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.00024489068970123335,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0006819781766983457,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.001094238499330058,
+     "inner_speech_share": 0.00010072775805192515,
+     "bursts_per_min": 0.15109163707788772
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 137,
+   "rtf_1thread": 0.5708333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.00886793012426973,
+     "ci_low": -0.011122511068591934,
+     "ci_high": -0.006621956099986335,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008162054749829478,
+     "ci_low": -0.00977124854501824,
+     "ci_high": -0.006637530778557459,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.022078760752047233,
+     "ci_low": 0.01163934014355855,
+     "ci_high": 0.03170558458345989,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+6s avg",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    6.0
+   ],
+   "method": "avg",
+   "clips": {
+    "ler": 0.21900821544028262,
+    "missed": 0.10760150665836211,
+    "false_alarm": 0.05316605866476877,
+    "confusion": 0.058240650117151745,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8959611928500604,
+    "ar_recall": 0.900173445267343,
+    "ar_f1": 0.8980623798213945,
+    "en_precision": 0.8091587972657949,
+    "en_recall": 0.5832229769177095,
+    "en_f1": 0.6778600686830237,
+    "bac": 0.8627121899239266,
+    "switch_precision": 0.4521158129175947,
+    "switch_recall": 0.6673972602739726,
+    "switch_f1": 0.539057313564948
+   },
+   "clips_ler_ci": [
+    0.21089026438588854,
+    0.22743107927439704
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004067825640147298,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0012689790284518456,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.001583949313621964,
+     "inner_speech_share": 2.4776393052699384e-05,
+     "bursts_per_min": 0.07432917915809815
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.003818669048682447,
+     "inner_speech_share": 0.0010072775805192514,
+     "bursts_per_min": 0.528820729772607
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 178,
+   "rtf_1thread": 0.7416666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.01361034492985741,
+     "ci_low": -0.015457200885372401,
+     "ci_high": -0.011694673789602532,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008612865913337424,
+     "ci_low": -0.010177594189765387,
+     "ci_high": -0.007095029797200597,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03975646382847392,
+     "ci_low": 0.028379792460463054,
+     "ci_high": 0.05004676156059938,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+6s maxprob",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    6.0
+   ],
+   "method": "maxprob",
+   "clips": {
+    "ler": 0.2191594744490912,
+    "missed": 0.10696977785686732,
+    "false_alarm": 0.053599074650769886,
+    "confusion": 0.05859062194145402,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.89560025937824,
+    "ar_recall": 0.900267098219471,
+    "ar_f1": 0.8979276150479115,
+    "en_precision": 0.8069864872838846,
+    "en_recall": 0.5842197445426972,
+    "en_f1": 0.677767865992665,
+    "bac": 0.8624646285297759,
+    "switch_precision": 0.44073939833272924,
+    "switch_recall": 0.6663013698630137,
+    "switch_f1": 0.5305410122164048
+   },
+   "clips_ler_ci": [
+    0.21103630661656064,
+    0.22752519872477853
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004067825640147298,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.001291241818424685,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0015619500175994368,
+     "inner_speech_share": 2.4776393052699384e-05,
+     "bursts_per_min": 0.07432917915809815
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.00386333184457347,
+     "inner_speech_share": 0.0010324595200322329,
+     "bursts_per_min": 0.45327491123366315
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 178,
+   "rtf_1thread": 0.7416666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.01345908592104883,
+     "ci_low": -0.01522376757669817,
+     "ci_high": -0.011653842401168294,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008262894089035147,
+     "ci_low": -0.009791165802149272,
+     "ci_high": -0.0067553674332643185,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.031240162479930722,
+     "ci_low": 0.020226406544847683,
+     "ci_high": 0.04192507211440213,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+6s minent",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    6.0
+   ],
+   "method": "minent",
+   "clips": {
+    "ler": 0.21952130972506487,
+    "missed": 0.10595841860189226,
+    "false_alarm": 0.05469347806744391,
+    "confusion": 0.05886941305572871,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8950163489970903,
+    "ar_recall": 0.900297067164152,
+    "ar_f1": 0.8976489417529959,
+    "en_precision": 0.8033757081394667,
+    "en_recall": 0.5876229940051547,
+    "en_f1": 0.6787670444265341,
+    "bac": 0.8626444130319864,
+    "switch_precision": 0.4369104822922228,
+    "switch_recall": 0.6726027397260274,
+    "switch_f1": 0.529722731686266
+   },
+   "clips_ler_ci": [
+    0.21145113307607089,
+    0.22779516893162283
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.00044960178127943817,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0014916069281802396,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0016059486096444914,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.005069227333631086,
+     "inner_speech_share": 0.001939009342499559,
+     "bursts_per_min": 1.2087330966231018
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 178,
+   "rtf_1thread": 0.7416666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.013097250645075165,
+     "ci_low": -0.014896761251207974,
+     "ci_high": -0.011260484355904632,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.00798410297476046,
+     "ci_low": -0.009492034248059323,
+     "ci_high": -0.006468418088761009,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03042188194979195,
+     "ci_low": 0.01967238313899846,
+     "ci_high": 0.04128762284222916,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+6s learned",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    6.0
+   ],
+   "method": "learned",
+   "clips": {
+    "ler": 0.2213957350891245,
+    "missed": 0.11463653349942167,
+    "false_alarm": 0.04932230032327921,
+    "confusion": 0.05743690126642358,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.898846618744046,
+    "ar_recall": 0.8942133713938926,
+    "ar_f1": 0.8965240089387991,
+    "en_precision": 0.8157963736108576,
+    "en_recall": 0.5759608127928001,
+    "en_f1": 0.6752136752136745,
+    "bac": 0.8648095253011079,
+    "switch_precision": 0.44813049853372433,
+    "switch_recall": 0.6698630136986301,
+    "switch_f1": 0.5370085657808038
+   },
+   "clips_ler_ci": [
+    0.21321247150816744,
+    0.2299069492127068
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.000107048043161771,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0006456209092123425,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0005719816965857092,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0008262617239839213,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 178,
+   "rtf_1thread": 0.7416666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.011222825281015536,
+     "ci_low": -0.013662880526147782,
+     "ci_high": -0.008831093374959504,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.009416614764065585,
+     "ci_low": -0.01120639084452006,
+     "ci_high": -0.007560844520006101,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03770771604432971,
+     "ci_low": 0.025440504621492045,
+     "ci_high": 0.04905965763296719,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "4s+6s avg",
+   "runs": [
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    4.0,
+    6.0
+   ],
+   "method": "avg",
+   "clips": {
+    "ler": 0.2171693804312366,
+    "missed": 0.1060207017231662,
+    "false_alarm": 0.05329655663315262,
+    "confusion": 0.05785212207491777,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8960778551153832,
+    "ar_recall": 0.9023349554024661,
+    "ar_f1": 0.8991955202986492,
+    "en_precision": 0.8113905033013087,
+    "en_recall": 0.5844618166801941,
+    "en_f1": 0.679479857300125,
+    "bac": 0.8634914765714647,
+    "switch_precision": 0.44861187718330575,
+    "switch_recall": 0.6684931506849315,
+    "switch_f1": 0.5369127516778524
+   },
+   "clips_ler_ci": [
+    0.20905556899852856,
+    0.22549369024886953
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004496017812794383,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0014693441382074002,
+     "inner_speech_share": 0.00015102318205844598,
+     "bursts_per_min": 0.22653477308766898
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0019579373460049277,
+     "inner_speech_share": 0.000322093109685092,
+     "bursts_per_min": 0.22298753747429445
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0037293434569004016,
+     "inner_speech_share": 0.0008561859434413637,
+     "bursts_per_min": 0.45327491123366315
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 211,
+   "rtf_1thread": 0.8791666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.015449179938903435,
+     "ci_low": -0.018031684142107044,
+     "ci_high": -0.012537242432369845,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.009001393955571396,
+     "ci_low": -0.010816329050473021,
+     "ci_high": -0.007005452150228868,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.037611901941378256,
+     "ci_low": 0.02539368701849446,
+     "ci_high": 0.04988926884025952,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "4s+6s maxprob",
+   "runs": [
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    4.0,
+    6.0
+   ],
+   "method": "maxprob",
+   "clips": {
+    "ler": 0.2172672539075246,
+    "missed": 0.10546608535753464,
+    "false_alarm": 0.05373253848207158,
+    "confusion": 0.05806863006791838,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8959983931082217,
+    "ar_recall": 0.9023724165833176,
+    "ar_f1": 0.8991741090176117,
+    "en_precision": 0.8086666011594781,
+    "en_recall": 0.5859427285801758,
+    "en_f1": 0.6795197833410401,
+    "bac": 0.8636379015158674,
+    "switch_precision": 0.442290269976445,
+    "switch_recall": 0.6687671232876712,
+    "switch_f1": 0.5324462863998255
+   },
+   "clips_ler_ci": [
+    0.2091389271463009,
+    0.22550421193939058
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.00042819217264708406,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0014916069281802396,
+     "inner_speech_share": 0.00020136424274459465,
+     "bursts_per_min": 0.22653477308766898
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0019579373460049277,
+     "inner_speech_share": 0.000322093109685092,
+     "bursts_per_min": 0.22298753747429445
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0037293434569004016,
+     "inner_speech_share": 0.0008813678829543449,
+     "bursts_per_min": 0.6043665483115509
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 211,
+   "rtf_1thread": 0.8791666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.015351306462615427,
+     "ci_low": -0.017928175721381123,
+     "ci_high": -0.012531132326825654,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008784885962570786,
+     "ci_low": -0.010597885243319193,
+     "ci_high": -0.006814997407363605,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.0331454366633514,
+     "ci_low": 0.020847728489779612,
+     "ci_high": 0.045518918760516794,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "4s+6s minent",
+   "runs": [
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    4.0,
+    6.0
+   ],
+   "method": "minent",
+   "clips": {
+    "ler": 0.21727615149627819,
+    "missed": 0.10441023815879236,
+    "false_alarm": 0.054554082510306565,
+    "confusion": 0.05831183082717924,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8955074133254076,
+    "ar_recall": 0.9027769973365114,
+    "ar_f1": 0.8991275116453054,
+    "en_precision": 0.8061463414634155,
+    "en_recall": 0.5883064918051465,
+    "en_f1": 0.6802110687619883,
+    "bac": 0.8638032336904529,
+    "switch_precision": 0.4407906558849955,
+    "switch_recall": 0.672054794520548,
+    "switch_f1": 0.5323928377645144
+   },
+   "clips_ler_ci": [
+    0.20925622977245387,
+    0.22550621719685832
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004496017812794382,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.001736497617881473,
+     "inner_speech_share": 0.00042789901583226365,
+     "bursts_per_min": 0.15102318205844598
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.002067933826117564,
+     "inner_speech_share": 0.0003468695027377914,
+     "bursts_per_min": 0.37164589579049073
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.005069227333631086,
+     "inner_speech_share": 0.0022663745561683156,
+     "bursts_per_min": 1.510916370778877
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 211,
+   "rtf_1thread": 0.8791666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.015342408873861846,
+     "ci_low": -0.01788819895216181,
+     "ci_high": -0.012511104130148441,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008541685203309932,
+     "ci_low": -0.010399793332539757,
+     "ci_high": -0.006541753688609969,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03309198802804031,
+     "ci_low": 0.021312804934661034,
+     "ci_high": 0.045006006905627345,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "4s+6s learned",
+   "runs": [
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    4.0,
+    6.0
+   ],
+   "method": "learned",
+   "clips": {
+    "ler": 0.21971409081472257,
+    "missed": 0.11355992526025428,
+    "false_alarm": 0.04853931251297583,
+    "confusion": 0.057614853041492456,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8993861153741993,
+    "ar_recall": 0.8956968341556064,
+    "ar_f1": 0.8975376836320437,
+    "en_precision": 0.8169193708374672,
+    "en_recall": 0.5746365358053174,
+    "en_f1": 0.6746861050273357,
+    "bac": 0.8636599144022017,
+    "switch_precision": 0.4438747482146127,
+    "switch_recall": 0.6641095890410958,
+    "switch_f1": 0.5321040500493909
+   },
+   "clips_ler_ci": [
+    0.21168202851657764,
+    0.2284487464783339
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.000107048043161771,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0005565697493209848,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.00037398803238296367,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0005582849486377847,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 211,
+   "rtf_1thread": 0.8791666666666667,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.012904469555417464,
+     "ci_low": -0.015535525314876297,
+     "ci_high": -0.01000148374372156,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.009238662988996713,
+     "ci_low": -0.011178090768399306,
+     "ci_high": -0.007142227191225114,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03280320031291678,
+     "ci_low": 0.020522519095705283,
+     "ci_high": 0.04494650726746486,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s+6s avg",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0,
+    6.0
+   ],
+   "method": "avg",
+   "clips": {
+    "ler": 0.21711599489871605,
+    "missed": 0.10634991250704388,
+    "false_alarm": 0.05309191209182334,
+    "confusion": 0.05767417029984883,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8940852412404111,
+    "ar_recall": 0.9046725330875883,
+    "ar_f1": 0.8993477293421248,
+    "en_precision": 0.8220489116047968,
+    "en_recall": 0.5748501288678144,
+    "en_f1": 0.6765770597305086,
+    "bac": 0.8592517554023574,
+    "switch_precision": 0.46102021174205965,
+    "switch_recall": 0.6561643835616439,
+    "switch_f1": 0.5415488976823064
+   },
+   "clips_ler_ci": [
+    0.2086650593115472,
+    0.22560785726298158
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.0004067825640147298,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0013802929783160425,
+     "inner_speech_share": 2.517053034307433e-05,
+     "bursts_per_min": 0.07551159102922299
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.001913938753959873,
+     "inner_speech_share": 0.00014865835831619632,
+     "bursts_per_min": 0.1486583583161963
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.004533273782938813,
+     "inner_speech_share": 0.0014101886127269518,
+     "bursts_per_min": 0.7554581853894385
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 263,
+   "rtf_1thread": 1.0958333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.015502565471423979,
+     "ci_low": -0.017396031731863115,
+     "ci_high": -0.013373865256314385,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.009179345730640338,
+     "ci_low": -0.01069211389230738,
+     "ci_high": -0.0076293288400239535,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.04224804794583231,
+     "ci_low": 0.03159938246534509,
+     "ci_high": 0.0527242806799235,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s+6s maxprob",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0,
+    6.0
+   ],
+   "method": "maxprob",
+   "clips": {
+    "ler": 0.2176290891834981,
+    "missed": 0.10572411543138467,
+    "false_alarm": 0.05389566094255139,
+    "confusion": 0.05800931280956202,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8938194341579048,
+    "ar_recall": 0.9041892838546065,
+    "ar_f1": 0.8989744554296893,
+    "en_precision": 0.8175813110462199,
+    "en_recall": 0.5780825038802743,
+    "en_f1": 0.677282661283596,
+    "bac": 0.8600689248770645,
+    "switch_precision": 0.44514222386405616,
+    "switch_recall": 0.6602739726027397,
+    "switch_f1": 0.5317740511915269
+   },
+   "clips_ler_ci": [
+    0.20936812947388458,
+    0.22615303436479936
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.00044960178127943817,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0013357673983703637,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0017599436818021821,
+     "inner_speech_share": 7.432917915809815e-05,
+     "bursts_per_min": 0.1486583583161963
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.004555605180884323,
+     "inner_speech_share": 0.001410188612726952,
+     "bursts_per_min": 0.7554581853894385
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 263,
+   "rtf_1thread": 1.0958333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.014989471186641928,
+     "ci_low": -0.016970449449437867,
+     "ci_high": -0.012871019366884333,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008844203220927147,
+     "ci_low": -0.010331038396770242,
+     "ci_high": -0.007337101208122673,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03247320145505278,
+     "ci_low": 0.021452456726811727,
+     "ci_high": 0.04269527728192421,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s+6s minent",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0,
+    6.0
+   ],
+   "method": "minent",
+   "clips": {
+    "ler": 0.21755494261055283,
+    "missed": 0.1043064329566688,
+    "false_alarm": 0.05509090369843126,
+    "confusion": 0.058157605955452794,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8932775626587993,
+    "ar_recall": 0.9048223778109947,
+    "ar_f1": 0.8990129081245274,
+    "en_precision": 0.8141402466970886,
+    "en_recall": 0.5817705440927275,
+    "en_f1": 0.6786147329955982,
+    "bac": 0.8604987982265566,
+    "switch_precision": 0.44302410518626734,
+    "switch_recall": 0.6646575342465754,
+    "switch_f1": 0.5316677624369932
+   },
+   "clips_ler_ci": [
+    0.2093971796181429,
+    0.2260616955207758
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 0.00044960178127943817,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0015361325081259185,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0018479408658922914,
+     "inner_speech_share": 9.910557221079754e-05,
+     "bursts_per_min": 0.22298753747429445
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.005806163465832962,
+     "inner_speech_share": 0.002568557830324091,
+     "bursts_per_min": 0.9820956410062701
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 263,
+   "rtf_1thread": 1.0958333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.0150636177595872,
+     "ci_low": -0.017010745839178016,
+     "ci_high": -0.012992654794994596,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.008695910075036374,
+     "ci_low": -0.010172899142820328,
+     "ci_high": -0.007213194114261187,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.03236691270051911,
+     "ci_low": 0.021571179633650368,
+     "ci_high": 0.042532393611265144,
+     "p_lower": 0.0
+    }
+   }
+  },
+  {
+   "system": "2s+4s+6s learned",
+   "runs": [
+    "b_wbs_la0",
+    "b_wbs4_la0",
+    "b_wbs6_la0"
+   ],
+   "windows_s": [
+    2.0,
+    4.0,
+    6.0
+   ],
+   "method": "learned",
+   "clips": {
+    "ler": 0.2194679241925438,
+    "missed": 0.11256339531986811,
+    "false_alarm": 0.04999555120562336,
+    "confusion": 0.056908977667052316,
+    "en_share": 0.20828365512946012,
+    "ar_precision": 0.8985631784938348,
+    "ar_recall": 0.89704169054817,
+    "ar_f1": 0.8978017899121553,
+    "en_precision": 0.8182239880604232,
+    "en_recall": 0.5776980363677784,
+    "en_f1": 0.677238961689341,
+    "bac": 0.8653691338553657,
+    "switch_precision": 0.4528547517202901,
+    "switch_recall": 0.6671232876712329,
+    "switch_f1": 0.5394926332114766
+   },
+   "clips_ler_ci": [
+    0.21137269095789404,
+    0.22788141350744387
+   ],
+   "gaps": {
+    "silence": {
+     "seconds": 934.2,
+     "speech_share": 8.56384345294168e-05,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 898.4,
+     "speech_share": 0.0007569348590765395,
+     "inner_speech_share": 5.034106068614866e-05,
+     "bursts_per_min": 0.07551159102922299
+    },
+    "pink-45": {
+     "seconds": 909.1,
+     "speech_share": 0.0005059838085181273,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 895.6,
+     "speech_share": 0.0007369361322018759,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "idle": {
+    "silence": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-60": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-45": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    },
+    "pink-35": {
+     "seconds": 120.0,
+     "speech_share": 0.0,
+     "inner_speech_share": 0.0,
+     "bursts_per_min": 0.0
+    }
+   },
+   "cost_ms_per_step_1thread": 263,
+   "rtf_1thread": 1.0958333333333334,
+   "vs_2s": {
+    "ler": {
+     "diff": -0.013150636177596237,
+     "ci_low": -0.015491440373607035,
+     "ci_high": -0.010600036291110207,
+     "p_lower": 1.0
+    },
+    "confusion": {
+     "diff": -0.009944538363436853,
+     "ci_low": -0.011735305516458483,
+     "ci_high": -0.00808168176057495,
+     "p_lower": 1.0
+    },
+    "switch_f1": {
+     "diff": 0.04019178347500246,
+     "ci_low": 0.027910406899537086,
+     "ci_high": 0.05165900928031907,
+     "p_lower": 0.0
+    }
+   }
+  }
+ ]
+}
