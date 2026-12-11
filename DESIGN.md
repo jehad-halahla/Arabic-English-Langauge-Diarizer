@@ -4,7 +4,11 @@
 
 **Deployment (requirement added during stage 2):** the model will sit behind an API that other applications call, and it must label audio on the fly, as it streams in. So from stage 3 on, every option is judged on speed and latency as well as accuracy, on CPU as well as GPU. Tools that run only once, offline, to make training labels (such as the forced aligner) are exempt: they never run when the API serves a request.
 
-**Compute:** Google Colab (GPU) for transcription, alignment and training. The `csld` package (scoring and data tools) runs anywhere on a CPU.
+**Compute:**
+- Stages 1–3 ran in a cloud container with a 4-core CPU.
+- From the stage 3 follow-ups on, the work moves to the owner's own computer, which has a GPU, in a local Claude Code session.
+- Google Colab stays an option for aligning the other corpora (`notebooks/align_colab.ipynb`).
+- The `csld` package (scoring and data tools) runs anywhere on a CPU.
 
 **How we work:** one stage at a time. For each stage we lay out the options, pick one, run a small experiment, and record the decision and its numbers here.
 
@@ -12,7 +16,7 @@
 |---|---|---|
 | 1 | Task definition and scoring | Done: `csld.scoring`, 14 tests |
 | 2 | Data: test sets, training data, labels | Done: option B; manifests and splits (`python -m csld manifests`); word timings with the MMS aligner (`python -m csld align`) |
-| 3 | Streaming model: one network for speech detection, features and classifier | Done: B streaming (Whisper-base encoder + head), LER 23.3% on ArzEn dev, 0.5 s latency, RTF 0.23 on 1 CPU thread |
+| 3 | Streaming model: one network for speech detection, features and classifier | Done: B streaming (Whisper-base encoder + head), LER 23.3% on ArzEn dev, 0.5 s latency, RTF 0.23 on 1 CPU thread. **Next: several window lengths merged by confidence (planned, below)** |
 | 4 | Training and evaluation | – |
 | 5 | Streaming decoding: smoothing with limited lookahead | – |
 | 6 | Text evidence from speech recognition (optional) | – |
@@ -317,3 +321,85 @@ Reproduce with `python experiments/stage3_ab.py run ...`; compare saved runs wit
   - more lookahead (up to about 0.5 s, still under 1 s total);
   - fine-tuning the top encoder layers;
   - more training data from the Colab notebook.
+
+### Silence and long streams
+
+`experiments/stage3_stream.py`, run on the chosen model (`b_wbs_la0`).
+
+**Setup:**
+- Each dev recording's clips are joined in time order into one continuous stream: 13 streams, 4 h in all.
+- Where the recording has a gap, up to 10 s of filler is inserted, 1 h in all. The filler is digital silence or pink noise at −60, −45 or −35 dBFS. Speech in these clips has a median level of −24 dBFS, so −35 dBFS noise is only about 11 dB below the speech.
+- Each filler is also run alone for 2 minutes, like an idle microphone.
+- The model runs once over each whole stream and keeps its state, as the API will.
+
+| Filler | Gap time | Labelled speech | Away from edges¹ | Phantom bursts per minute¹ | Idle 2 min |
+|---|---|---|---|---|---|
+| silence | 15.6 min | 0.0% | 0.0% | 0.0 | 0.0% |
+| pink noise −60 dBFS | 15.0 min | 0.2% | 0.0% | 0.6 | 0.0% |
+| pink noise −45 dBFS | 15.2 min | 0.2% | 0.0% | 0.1 | 0.0% |
+| pink noise −35 dBFS | 14.9 min | 0.8% | 0.4% | 2.3 | 0.0% |
+
+¹ More than 0.5 s after speech ends and 0.25 s before it starts again.
+
+- **Silence and steady noise are handled well.** Almost nothing in the gaps is labelled speech. Long idle stretches produce no false speech at all.
+- The few phantom bursts at −35 dBFS are very short. Stage 5 smoothing with a minimum segment length should remove them.
+- **Running for a long time does no harm.** On the clip parts of the streams, LER is 23.26%, against 23.28% when each clip is scored on its own. The state carried over 15-minute streams does not drift.
+- **Not tested yet:**
+  - non-speech sounds that are not steady: music, typing, a TV, laughter, coughs;
+  - noise close to speech level.
+
+  These need a real noise set, for example MUSAN (CC-BY 4.0).
+
+### Next: several window lengths, merged by confidence (planned)
+
+**Idea (from the owner):**
+- Run the encoder on more than one window length, for example 2, 4 and 6 s, each with its own head.
+- Every window labels the same 20 ms frames, so lining them up is exact.
+- Merge the windows' opinions per frame, using how confident each one is.
+
+**Cost per 0.24 s step:** encoder only, one window at a time as in live use, measured in the cloud container. The heads and the merge cost almost nothing.
+
+| Windows | 1 CPU thread | RTF, 1 thread | RTF, 4 threads |
+|---|---|---|---|
+| 2 s (current) | 52 ms | 0.22 | 0.09 |
+| 4 s | 85 ms | 0.36 | 0.13 |
+| 6 s | 126 ms | 0.52 | 0.19 |
+| 2 + 4 s | 137 ms | 0.57 | 0.22 |
+| 2 + 6 s | 178 ms | 0.74 | 0.28 |
+| 2 + 4 + 6 s | 263 ms | 1.10 (falls behind) | 0.40 |
+
+- Latency stays at about 0.5–0.6 s on 4 threads.
+- Three windows need at least about 2 CPU cores or a GPU. Two windows still fit on one thread.
+
+**Merge methods to compare:**
+1. **Average the probabilities.** The robust default.
+2. **Most confident window wins** per frame (highest probability, or lowest entropy). Calibrate each head with temperature scaling first, because networks tend to be overconfident.
+3. **Learned merge.** Either a small layer over the windows' log-probabilities, or one head trained on all windows' features together.
+
+The fitted parts of methods 2 and 3 (temperatures, merge layer) must not be scored on the clips they were fitted on, because dev already chooses the best epoch. Fit on half of the dev recordings, score on the other half, then swap.
+
+**Expected gain: modest.**
+- The whole-clip (offline) model is only 2.3 points of LER better than the 2 s streaming one, which bounds what longer context can recover.
+- Merging usually adds up to about a point more.
+- The largest error, missed speech (11%), tracks label quality and won't move much.
+
+**How to evaluate:**
+- Use the continuous streams of `experiments/stage3_stream.py`, not single clips.
+- ArzEn dev clips have a median length of 5.7 s, so a 6 s window is full for only 40% of dev audio. Per-clip scores therefore undersell long windows.
+- Training clips have the same problem. If long windows look promising, also train on joined training clips (consecutive clips of a recording, with silence or noise gaps), the way the streams are built.
+
+**Steps (GPU):**
+
+```
+python experiments/stage3_ab.py prep --kinds wbs wbs4 wbs6 --batch 64
+python experiments/stage3_ab.py run --model b --features wbs4 --epochs 12
+python experiments/stage3_ab.py run --model b --features wbs6 --epochs 12
+python experiments/stage3_stream.py b_wbs_la0 b_wbs4_la0 b_wbs6_la0 --batch 64
+```
+
+- `b_wbs_la0` (2 s) is already trained; its weights are in `data/models/`.
+- Still to write: `experiments/stage3_fusion.py`. It should:
+  - compute each head's per-frame probabilities on the dev streams;
+  - fit and score the three merge methods with the two-fold split above;
+  - report LER and the silence numbers for each window combination, next to its cost from the table above.
+- Record the results and a decision here.

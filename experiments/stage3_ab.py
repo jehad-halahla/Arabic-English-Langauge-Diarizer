@@ -62,7 +62,7 @@ def prep(a):
     if a.limit:
         todo = todo.groupby("split").head(a.limit)
     print(f"{len(todo)} utterances to prepare ({len(rows) - len(todo)} done)", flush=True)
-    enc = WhisperEncoder() if any(k.startswith("wb") for k in a.kinds) else None
+    enc = WhisperEncoder(device=a.device) if any(k.startswith("wb") for k in a.kinds) else None
     t0, audio_s = time.time(), 0.0
     for i, (utt, audio) in enumerate(arzen_audio(todo)):
         audio_s += len(audio) / 16000
@@ -73,7 +73,7 @@ def prep(a):
             feats["wb"] = enc(log_mel(audio, whisper_clamp=True))
         for k in a.kinds:
             if k.startswith("wbs"):
-                feats[k] = streaming_encoder_features(audio, enc, window=kind_window(k))
+                feats[k] = streaming_encoder_features(audio, enc, window=kind_window(k), batch=a.batch)
         for k, x in feats.items():
             np.save(store / k / f"{utt}.npy", x.astype(np.float16))
         if (i + 1) % 250 == 0:
@@ -101,9 +101,9 @@ def stream_speed_a(model, k, seconds=60.0, chunk=0.1, threads=1):
                 latency_s=float(chunk + k * FRAME + np.quantile(times, 0.95)))
 
 
-def stream_speed_b(head, enc, seconds=60.0, window=2.0, hop=0.24, lookahead=0.24, threads=1):
+def stream_speed_b(head, enc, seconds=60.0, window=2.0, hop=0.24, lookahead=0.24, threads=1, device="cpu"):
     torch.set_num_threads(threads)
-    head.eval()
+    head.to(device).eval()
     audio = np.random.default_rng(0).normal(0, 0.05, int(seconds * 16000)).astype(np.float32)
     w, h = int(window * 16000), int(hop * 16000)
     times, state = [], None
@@ -113,11 +113,13 @@ def stream_speed_b(head, enc, seconds=60.0, window=2.0, hop=0.24, lookahead=0.24
             f = enc(log_mel(audio[end - w:end], whisper_clamp=True))
             n = int(round(hop / FRAME))
             la = int(round(lookahead / FRAME))
-            x = torch.from_numpy(f[len(f) - la - n:len(f) - la])[None]
+            x = torch.from_numpy(f[len(f) - la - n:len(f) - la])[None].to(device)
             _, state = head(x, state)
+            if device != "cpu":
+                torch.cuda.synchronize()
             times.append(time.perf_counter() - t)
     times = np.array(times[2:])
-    return dict(threads=threads, window_s=window, hop_s=hop, rtf=float(times.mean() / hop),
+    return dict(device=device, threads=threads, window_s=window, hop_s=hop, rtf=float(times.mean() / hop),
                 compute_p95_ms=float(1000 * np.quantile(times, 0.95)),
                 latency_s=float(hop + lookahead + np.quantile(times, 0.95)))
 
@@ -146,22 +148,26 @@ def run(a):
     net = StreamA() if a.model == "a" else HeadB(n_layers=dv[0].x.shape[1], dim=dv[0].x.shape[2])
     print(f"trainable parameters: {n_params(net):,}", flush=True)
     t0 = time.time()
-    state, hist = train(net, tr, dv, refs, kind, k, epochs=a.epochs, lr=a.lr, budget=a.budget,
+    state, hist = train(net, tr, dv, refs, kind, k, epochs=a.epochs, lr=a.lr, budget=a.budget, device=a.device,
                         log=lambda s: print(s, flush=True))
     train_min = (time.time() - t0) / 60
     net.load_state_dict(state)
-    rep = evaluate(net, dv, refs, kind, k)
+    rep = evaluate(net, dv, refs, kind, k, a.device)
     base = score({u: refs[u] for u in ids["dev"]}, baselines.constant_on_reference_speech(
         {u: refs[u] for u in ids["dev"]}, "ar"), durations={u: dur[u] for u in ids["dev"]})
     print(f"\n== {name} on ArzEn dev (silver labels)\n{rep.summary()}")
     print(f"\n== all-Arabic baseline\n{base.summary(ci=False)}")
 
+    # speed is always measured on the CPU (the deployment floor), and also on the GPU when there is one
+    net.to("cpu")
     if a.model == "a":
         speed = [stream_speed_a(net, k, threads=t) for t in (1, 4)]
     else:
-        enc = WhisperEncoder()
         window = kind_window(kind) if kind.startswith("wbs") else 2.0
+        enc = WhisperEncoder()
         speed = [stream_speed_b(net, enc, window=window, threads=t) for t in (1, 4)]
+        if a.device != "cpu":
+            speed.append(stream_speed_b(net, WhisperEncoder(device=a.device), window=window, device=a.device))
     for s in speed:
         print(f"stream speed: {s}")
 
@@ -194,10 +200,11 @@ def compare(a):
         kind, k = info["features"], int(round(info["lookahead_s"] / FRAME))
         ex = load_examples(a.store, kind, list(rows.utt_id), labels, dur)
         net = StreamA() if info["model"] == "a" else HeadB(n_layers=ex[0].x.shape[1], dim=ex[0].x.shape[2])
-        net.load_state_dict(torch.load(f"data/models/{name}.pt"))
-        reports[name] = evaluate(net, ex, refs, kind, k)
+        net.load_state_dict(torch.load(f"data/models/{name}.pt", map_location="cpu"))
+        net.to(a.device)
+        reports[name] = evaluate(net, ex, refs, kind, k, a.device)
         for c in a.collars:
-            m = evaluate(net, ex, refs, kind, k, collar=c).metrics
+            m = evaluate(net, ex, refs, kind, k, a.device, collar=c).metrics
             print(f"{name}  collar {c:.2f} s: LER {100 * m['ler']:.2f}  missed {100 * m['missed']:.2f}  "
                   f"false alarm {100 * m['false_alarm']:.2f}  wrong language {100 * m['confusion']:.2f}")
     for i, x in enumerate(a.names):
@@ -212,12 +219,15 @@ def main():
     p.add_argument("--alignments", default="data/alignments")
     p.add_argument("--manifests", default="data/manifests")
     p.add_argument("--store", default="data/features")
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu",
+                   help="cuda or cpu (default: cuda when available)")
     sub = p.add_subparsers(dest="cmd", required=True)
     pr = sub.add_parser("prep")
     pr.add_argument("--kinds", nargs="+", default=["mel", "wb", "wbs"])
     pr.add_argument("--splits", nargs="+", default=["train", "dev"])
     pr.add_argument("--limit", type=int, help="at most this many utterances per split (for a quick test)")
     pr.add_argument("--threads", type=int, default=4)
+    pr.add_argument("--batch", type=int, default=16, help="encoder windows per batch (raise on a GPU, e.g. 64)")
     r = sub.add_parser("run")
     r.add_argument("--model", choices=["a", "b"], required=True)
     r.add_argument("--features", default="wbs", help="for model b: wb (offline) or wbs (streaming)")

@@ -129,6 +129,8 @@ def main():
     p.add_argument("--max-gap", type=float, default=10.0)
     p.add_argument("--idle", type=float, default=120.0)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument("--batch", type=int, default=16, help="encoder windows per batch (raise on a GPU, e.g. 64)")
     p.add_argument("--alignments", default="data/alignments")
     p.add_argument("--manifests", default="data/manifests")
     a = p.parse_args()
@@ -143,20 +145,21 @@ def main():
           f"median clip level {speech_db:.1f} dBFS", flush=True)
 
     infos = {n: json.load(open(f"results/stage3/{n}.json")) for n in a.names}
-    enc = WhisperEncoder()
+    enc = WhisperEncoder(device=a.device)
     preds = {n: {} for n in a.names}
     for window in sorted({kind_window(i["features"]) for i in infos.values()}):
         names = [n for n, i in infos.items() if kind_window(i["features"]) == window]
         nets = {}
         for n in names:
             nets[n] = HeadB()
-            nets[n].load_state_dict(torch.load(f"data/models/{n}.pt"))
-            nets[n].eval()
+            nets[n].load_state_dict(torch.load(f"data/models/{n}.pt", map_location="cpu"))
+            nets[n].to(a.device).eval()
         for rec, st in streams.items():
-            feats = torch.from_numpy(streaming_encoder_features(st["audio"], enc, window=window))[None]
+            feats = streaming_encoder_features(st["audio"], enc, window=window, batch=a.batch)
+            feats = torch.from_numpy(feats)[None].to(a.device)
             with torch.inference_mode():
                 for n in names:
-                    preds[n][rec] = nets[n](feats)[0][0].argmax(-1).numpy()
+                    preds[n][rec] = nets[n](feats)[0][0].argmax(-1).cpu().numpy()
             print(f"  window {window:g} s: {rec} done", flush=True)
 
     out = {}

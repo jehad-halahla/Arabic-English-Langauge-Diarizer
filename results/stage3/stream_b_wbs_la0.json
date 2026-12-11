@@ -1,0 +1,78 @@
+{
+ "clips": {
+  "ler": 0.23260669691846875,
+  "missed": 0.1110626686834535,
+  "false_alarm": 0.05469644393036173,
+  "confusion": 0.06684758430465351,
+  "en_share": 0.20828365512946012,
+  "ar_precision": 0.8854029612882913,
+  "ar_recall": 0.894928879948155,
+  "ar_f1": 0.8901404357270887,
+  "en_precision": 0.7919131334022751,
+  "en_recall": 0.5452176513306852,
+  "en_f1": 0.645808209011866,
+  "bac": 0.8385870144332477,
+  "switch_precision": 0.41101469806977153,
+  "switch_recall": 0.6358904109589041,
+  "switch_f1": 0.4993008497364741
+ },
+ "clips_ler_ci": [
+  0.2241386347175704,
+  0.2413803268417798
+ ],
+ "gaps": {
+  "silence": {
+   "seconds": 934.2,
+   "speech_share": 0.00040678256401472984,
+   "inner_speech_share": 0.0,
+   "bursts_per_min": 0.0
+  },
+  "pink-60": {
+   "seconds": 898.4,
+   "speech_share": 0.0023821185270938156,
+   "inner_speech_share": 0.0003523874248030407,
+   "bursts_per_min": 0.6040927282337839
+  },
+  "pink-45": {
+   "seconds": 909.1,
+   "speech_share": 0.002067933826117564,
+   "inner_speech_share": 0.00024776393052699386,
+   "bursts_per_min": 0.1486583583161963
+  },
+  "pink-35": {
+   "seconds": 895.6,
+   "speech_share": 0.007815989280928986,
+   "inner_speech_share": 0.004432021354284706,
+   "bursts_per_min": 2.2663745561683157
+  }
+ },
+ "idle": {
+  "silence": {
+   "seconds": 120.0,
+   "speech_share": 0.0,
+   "inner_speech_share": 0.0,
+   "bursts_per_min": 0.0
+  },
+  "pink-60": {
+   "seconds": 120.0,
+   "speech_share": 0.0,
+   "inner_speech_share": 0.0,
+   "bursts_per_min": 0.0
+  },
+  "pink-45": {
+   "seconds": 120.0,
+   "speech_share": 0.0,
+   "inner_speech_share": 0.0,
+   "bursts_per_min": 0.0
+  },
+  "pink-35": {
+   "seconds": 120.0,
+   "speech_share": 0.0,
+   "inner_speech_share": 0.0,
+   "bursts_per_min": 0.0
+  }
+ },
+ "speech_level_dbfs": -24.420181274414062,
+ "max_gap_s": 10.0,
+ "idle_s": 120.0
+}
